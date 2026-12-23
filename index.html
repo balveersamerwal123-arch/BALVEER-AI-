@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BALVEER AI</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+}
+header {
+  padding: 22px;
+  background: #17243a;
+  text-align: center;
+  border-bottom: 1px solid #34445c;
+}
+header h1 { margin: 0; color: #65d6ff; }
+header p { color: #b9c5d5; }
+main {
+  max-width: 650px;
+  margin: 35px auto;
+  padding: 20px;
+}
+.welcome {
+  text-align: center;
+  margin: 65px 0;
+}
+.welcome h2 { color: #65d6ff; }
+.chat {
+  display: flex;
+  gap: 10px;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid #53647d;
+  background: #202e43;
+  color: white;
+  font-size: 16px;
+}
+button {
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: #168bc5;
+  color: white;
+  font-size: 16px;
+}
+#messages p {
+  background: #202e43;
+  padding: 13px;
+  border-radius: 12px;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>BALVEER AI</h1>
+  <p>Your Personal Hindi AI Assistant</p>
+</header>
+<main>
+  <div class="welcome">
+    <h2>नमस्ते! मैं BALVEER AI हूँ।</h2>
+    <p>आपका अपना Personal AI Assistant</p>
+    <p>आप मुझसे हिंदी में बात कर सकते हैं।</p>
+  </div>
+  <div id="messages"></div>
+  <div class="chat">
+    <input id="message" placeholder="अपना संदेश लिखें...">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</main>
+<script>
+function sendMessage() {
+  const input = document.getElementById("message");
+  const text = input.value.trim();
+  if (!text) return;
+  const messages = document.getElementById("messages");
+  const p = document.createElement("p");
+  p.textContent = "आप: " + text;
+  messages.appendChild(p);
+  input.value = "";
+}
+</script>
+</body>
+</html>
