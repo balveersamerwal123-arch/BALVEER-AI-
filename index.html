@@ -1,38 +1,162 @@
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BALVEER AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 25px;
+  min-height: 100vh;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+.container {
+  max-width: 600px;
+  margin: 70px auto;
+}
+
+h1 {
+  color: #42d9ff;
+  font-size: 36px;
+}
+
+.subtitle {
+  color: #cbd5e1;
+  margin-bottom: 30px;
+}
+
+input {
+  width: 100%;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #ffffff;
+  color: #111827;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 10px;
+  background: #0ea5e9;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+#response {
+  margin-top: 25px;
+  padding: 15px;
+  background: #1e293b;
+  border-radius: 10px;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  min-height: 50px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>BALVEER AI</h1>
+
+<p class="subtitle">आपका अपना AI Assistant</p>
+
+<input
+  id="question"
+  type="text"
+  placeholder="अपना सवाल लिखें..."
+>
+
+<button id="askButton" onclick="askAI()">
+पूछें
+</button>
+
+<div id="response">
+नमस्ते! BALVEER AI में आपका स्वागत है।
+</div>
+
+</div>
+
 <script>
-const WORKER_URL = "https://balveer-ai.balveersamerwal123-458.workers.dev";
+const WORKER_URL =
+"https://balveer-ai.balveersamerwal123-458.workers.dev";
 
 async function askAI() {
-  const question = document.getElementById("question").value.trim();
-  const response = document.getElementById("response");
+
+  const question =
+    document.getElementById("question").value.trim();
+
+  const response =
+    document.getElementById("response");
+
+  const button =
+    document.getElementById("askButton");
 
   if (!question) {
     response.innerText = "कृपया अपना सवाल लिखें।";
     return;
   }
 
+  button.disabled = true;
   response.innerText = "BALVEER AI जवाब तैयार कर रहा है...";
 
   try {
+
     const result = await fetch(WORKER_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: question })
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: question
+      })
     });
 
     const data = await result.json();
 
     if (!result.ok) {
-      response.innerText = data.error || `त्रुटि: ${result.status}`;
+      response.innerText =
+        data.error || "त्रुटि: " + result.status;
       return;
     }
 
-    response.innerText = data.reply || data.error || "जवाब नहीं मिला।";
+    response.innerText =
+      data.reply || "AI से जवाब नहीं मिला।";
 
   } catch (error) {
-    response.innerText = "त्रुटि: " + error.message;
+
+    response.innerText =
+      "कनेक्शन त्रुटि: " + error.message;
+
+  } finally {
+    button.disabled = false;
   }
 }
 </script>
+
 </body>
 </html>
