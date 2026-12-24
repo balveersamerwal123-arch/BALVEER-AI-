@@ -19,6 +19,7 @@ textarea{min-height:90px}
 .item{background:#263b55;padding:12px;margin:8px 0;border-radius:8px;overflow-wrap:anywhere}
 .delete{background:#b83232}
 .small{color:#b9cce0;font-size:13px}
+.load{background:#168653}
 </style>
 </head>
 <body>
@@ -164,6 +165,11 @@ function showQuestions(){
   date.className='small';
   date.textContent=item.date;
 
+  const load=document.createElement('button');
+  load.className='load';
+  load.textContent='Load करें';
+  load.onclick=()=>loadQuestion(index);
+
   const del=document.createElement('button');
   del.className='delete';
   del.textContent='डिलीट करें';
@@ -171,9 +177,19 @@ function showQuestions(){
 
   div.appendChild(text);
   div.appendChild(date);
+  div.appendChild(load);
   div.appendChild(del);
   list.appendChild(div);
  });
+}
+
+function loadQuestion(index){
+ const questions=getQuestions();
+ if(!questions[index]) return;
+
+ document.getElementById('question').value=questions[index].text;
+ document.getElementById('status').textContent='पुराना सवाल Question Box में आ गया है।';
+ document.getElementById('question').scrollIntoView({behavior:'smooth',block:'center'});
 }
 
 function deleteQuestion(index){
