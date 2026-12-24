@@ -69,7 +69,9 @@ async function askAI() {
 
     const data = await result.json();
 
-    if (!result.ok) throw new Error("Request failed");
+    if (!result.ok){response.innerText = data.error || `त्रुटि: ${result.status}`;
+  return;
+}");
 
     response.innerText = data.reply || data.error || "जवाब नहीं मिला।";
   } catch (error) {
