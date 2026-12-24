@@ -3,151 +3,113 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BALVEER AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:22px;background:#111d32}
-h1{color:#38d9ff;margin:0}
-.container{max-width:850px;margin:25px auto;padding:15px}
-.card{background:#152238;padding:18px;border-radius:14px;margin-bottom:18px;border:1px solid #263750}
-h2{color:#38d9ff;font-size:20px}
-input{width:100%;padding:15px;border-radius:10px;border:0;font-size:16px}
-button{padding:14px;border:0;border-radius:10px;background:#0891b2;color:white;font-size:16px;cursor:pointer}
-.ask,.voice{width:100%;margin-top:12px}
-.voice{background:#7c3aed}
-button:disabled{opacity:.5}
-#response{white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.menu button{background:#263b59}
-#status{color:#facc15;margin-top:12px;line-height:1.6}
-footer{text-align:center;padding:20px;color:#94a3b8}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;padding:18px}
+header{text-align:center;padding:22px;background:#182b45;border-radius:15px}
+h1{color:#55c8ff;margin:0}
+.card{background:#1b2b40;padding:17px;border-radius:13px;margin-top:16px}
+button{background:#087fc1;color:white;border:0;border-radius:9px;padding:12px;margin:5px;cursor:pointer}
+input,textarea{width:100%;padding:13px;border:0;border-radius:8px;margin:8px 0;font-size:16px}
+textarea{min-height:90px}
+.section{display:none}
+.section.active{display:block}
+.item{background:#263b55;padding:12px;margin:8px 0;border-radius:8px}
 </style>
 </head>
 <body>
 
 <header>
 <h1>BALVEER AI</h1>
-<p>आपका Personal Hindi AI Assistant</p>
+<p>आपका हिंदी Personal Assistant</p>
 </header>
 
-<div class="container">
+<div class="card">
+<h3>AI Dashboard</h3>
+<p>अपना विभाग चुनें:</p>
+<button onclick="showSection('planning')">Planning</button>
+<button onclick="showSection('news')">News</button>
+<button onclick="showSection('technology')">Technology</button>
+<button onclick="showSection('knowledge')">Knowledge</button>
+</div>
+
+<div id="planning" class="card section">
+<h2>Planning</h2>
+<p>आज के काम लिखें:</p>
+<input id="task" placeholder="अपना काम लिखें">
+<button onclick="saveTask()">काम सेव करें</button>
+<div id="taskList"></div>
+</div>
+
+<div id="news" class="card section">
+<h2>News</h2>
+<p>यहाँ भविष्य में समाचार और महत्वपूर्ण अपडेट जोड़े जाएँगे।</p>
+</div>
+
+<div id="technology" class="card section">
+<h2>Technology</h2>
+<p>यहाँ तकनीक से जुड़ी जानकारी रखी जाएगी।</p>
+</div>
+
+<div id="knowledge" class="card section">
+<h2>Knowledge</h2>
+<p>यहाँ सीखने और जानकारी के नोट्स रखे जाएँगे।</p>
+</div>
 
 <div class="card">
-<h2>नमस्ते! स्वागत है</h2>
-<p>मैं BALVEER AI हूँ। अपना सवाल लिखें या आवाज़ से बोलें।</p>
+<h2>Voice और सवाल</h2>
+<p>iPhone कीबोर्ड के माइक्रोफोन से हिंदी में बोलकर लिखें।</p>
+<textarea id="question" placeholder="अपना सवाल यहाँ लिखें..."></textarea>
+<button onclick="saveQuestion()">सवाल सेव करें</button>
+<p id="status"></p>
 </div>
-
-<div class="card">
-<h2>AI Assistant</h2>
-<input id="question" placeholder="अपना सवाल लिखें...">
-<button class="ask" id="askButton" onclick="askAI()">पूछें</button>
-<button class="voice" id="voiceButton" onclick="startVoice()">🎤 आवाज़ से बोलें</button>
-<p id="status">Voice Assistant तैयार है।</p>
-<p id="response">आपके सवाल का इंतजार है।</p>
-</div>
-
-<div class="card">
-<h2>आपके विभाग</h2>
-<div class="menu">
-<button onclick="quick('आज की महत्वपूर्ण खबरें बताओ')">समाचार</button>
-<button onclick="quick('टेक्नोलॉजी की जानकारी बताओ')">टेक्नोलॉजी</button>
-<button onclick="quick('मेरे लिए दैनिक योजना बनाओ')">प्लानिंग</button>
-<button onclick="quick('भारत की सामान्य जानकारी बताओ')">ज्ञान</button>
-</div>
-</div>
-
-<div class="card">
-<h2>Daily Updates</h2>
-<p>लाइव अपडेट सुविधा आगे जोड़ी जाएगी।</p>
-</div>
-
-<div class="card">
-<h2>Voice Assistant</h2>
-<p>हिंदी आवाज़ पहचानने की सुविधा।</p>
-</div>
-
-</div>
-
-<footer>BALVEER AI · Private Personal Assistant</footer>
 
 <script>
-const WORKER_URL="https://balveer-ai.balveersamerwal123-458.workers.dev";
-
-async function askAI(){
- const q=document.getElementById("question").value.trim();
- const out=document.getElementById("response");
- const btn=document.getElementById("askButton");
-
- if(!q){out.innerText="कृपया सवाल लिखें।";return;}
-
- btn.disabled=true;
- out.innerText="जवाब तैयार हो रहा है...";
-
- try{
-  const r=await fetch(WORKER_URL,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({message:q})
-  });
-  const data=await r.json();
-  if(!r.ok){out.innerText=data.error||"API Error: "+r.status;return;}
-  out.innerText=data.reply||"कोई जवाब नहीं मिला।";
- }catch(e){
-  out.innerText="कनेक्शन समस्या: "+e.message;
- }finally{
-  btn.disabled=false;
- }
+function showSection(id){
+ document.querySelectorAll('.section').forEach(s=>{
+  s.classList.remove('active');
+ });
+ document.getElementById(id).classList.add('active');
 }
 
-function quick(q){
- document.getElementById("question").value=q;
- askAI();
-}
-
-function startVoice(){
- const status=document.getElementById("status");
- const input=document.getElementById("question");
- const btn=document.getElementById("voiceButton");
-
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-
- if(!SR){
-  status.innerText="इस Safari ब्राउज़र में Voice Recognition उपलब्ध नहीं है। फिलहाल सवाल लिखकर पूछें।";
+function saveTask(){
+ const input=document.getElementById('task');
+ const value=input.value.trim();
+ if(!value){
+  alert('पहले अपना काम लिखें');
   return;
  }
-
- try{
-  const recognition=new SR();
-  recognition.lang="hi-IN";
-  recognition.continuous=false;
-  recognition.interimResults=false;
-
-  recognition.onstart=()=>{
-   status.innerText="🎤 सुन रहा हूँ... अब हिंदी में बोलें।";
-   btn.disabled=true;
-  };
-
-  recognition.onresult=(event)=>{
-   input.value=event.results[0][0].transcript;
-   status.innerText="आवाज़ Text में बदल गई। अब पूछें दबाएँ।";
-  };
-
-  recognition.onerror=(event)=>{
-   status.innerText="Voice Error: "+event.error;
-  };
-
-  recognition.onend=()=>{
-   btn.disabled=false;
-  };
-
-  recognition.start();
- }catch(error){
-  btn.disabled=false;
-  status.innerText="Voice शुरू नहीं हो पाई: "+error.message;
- }
+ const tasks=JSON.parse(localStorage.getItem('balveerTasks')||'[]');
+ tasks.push(value);
+ localStorage.setItem('balveerTasks',JSON.stringify(tasks));
+ input.value='';
+ showTasks();
 }
+
+function showTasks(){
+ const tasks=JSON.parse(localStorage.getItem('balveerTasks')||'[]');
+ document.getElementById('taskList').innerHTML='';
+ tasks.forEach((task,index)=>{
+  const div=document.createElement('div');
+  div.className='item';
+  div.textContent=(index+1)+'. '+task;
+  document.getElementById('taskList').appendChild(div);
+ });
+}
+
+function saveQuestion(){
+ const q=document.getElementById('question').value.trim();
+ if(!q){
+  document.getElementById('status').textContent='पहले सवाल लिखें।';
+  return;
+ }
+ document.getElementById('status').textContent='सवाल आपके डिवाइस में सेव हो गया है। अभी AI जवाब उपलब्ध नहीं है।';
+ localStorage.setItem('balveerLastQuestion',q);
+}
+
+showTasks();
 </script>
 
 </body>
