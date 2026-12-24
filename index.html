@@ -1,93 +1,69 @@
 
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080d18">
 <title>BALVEER AI</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#080d18;color:#f5f8ff;font-family:Arial,sans-serif;min-height:100vh}
-header{height:75px;padding:15px 20px;display:flex;align-items:center;justify-content:space-between;background:#101a2b;border-bottom:1px solid #263750}
-.logo{font-size:23px;font-weight:bold;color:#54caff}
-.logo span{color:white}
-.status{font-size:12px;color:#61e6a5}
-main{max-width:750px;margin:auto;padding:22px 16px 120px}
-.welcome{text-align:center;padding:45px 10px 25px}
-.circle{width:90px;height:90px;border-radius:50%;margin:auto;display:grid;place-items:center;font-size:42px;background:linear-gradient(145deg,#163f70,#071528);border:2px solid #39baff;box-shadow:0 0 35px #168bce55}
-h1{font-size:29px;margin:20px 0 8px}
-.blue{color:#55caff}
-.subtitle{color:#9aabc2;font-size:14px;line-height:1.6}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
-.card{background:#111d30;border:1px solid #263b56;padding:17px;border-radius:15px;min-height:100px}
-.card strong{display:block;margin:9px 0 5px}
-.card small{color:#9aabc2;line-height:1.5}
-.icon{font-size:22px}
-#messages{display:flex;flex-direction:column;gap:12px;margin-top:20px}
-.msg{padding:14px 16px;border-radius:15px;line-height:1.5;max-width:90%;overflow-wrap:anywhere}
-.user{align-self:flex-end;background:#12578a}
-.system{align-self:flex-start;background:#17253a;border:1px solid #30445f}
-.composer{position:fixed;bottom:0;left:0;right:0;padding:14px 12px calc(14px + env(safe-area-inset-bottom));background:#0d1727;border-top:1px solid #263750}
-.inputrow{max-width:750px;margin:auto;display:flex;gap:9px}
-input{flex:1;min-width:0;background:#17253a;color:white;border:1px solid #344b68;border-radius:14px;padding:15px;font-size:15px;outline:none}
-button{border:0;border-radius:13px;padding:0 17px;background:#168ed0;color:white;font-size:17px}
-.newchat{background:transparent;border:1px solid #3a5675;padding:9px 12px;font-size:13px}
-footer{text-align:center;color:#71839c;font-size:11px;margin-top:28px}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+  text-align: center;
+}
+.container {
+  padding: 30px 18px;
+}
+h1 {
+  color: #42d9ff;
+  margin-top: 45px;
+}
+p {
+  color: #cbd5e1;
+}
+input {
+  width: 90%;
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+  margin-top: 20px;
+}
+button {
+  padding: 13px 25px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 9px;
+  background: #0ea5e9;
+  color: white;
+  font-size: 16px;
+}
+#response {
+  margin-top: 25px;
+  color: #7dd3fc;
+}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">BALVEER <span>AI</span></div>
-<div class="status">● Personal Assistant</div>
-</header>
-<main>
-<div style="display:flex;justify-content:flex-end">
-<button class="newchat" onclick="newChat()">＋ New Chat</button>
-</div>
-<section class="welcome">
-<div class="circle">✦</div>
-<h1>नमस्ते! मैं <span class="blue">BALVEER AI</span> हूँ</h1>
-<p class="subtitle">आपका अपना Personal AI Assistant<br>आपकी भाषा, आपकी जरूरत और आपकी सहायता।</p>
-</section>
-<section class="cards">
-<div class="card"><div class="icon">💬</div><strong>Smart Chat</strong><small>हिंदी में बातचीत</small></div>
-<div class="card"><div class="icon">🎙️</div><strong>Voice Assistant</strong><small>आवाज की सुविधा जल्द</small></div>
-<div class="card"><div class="icon">🌐</div><strong>Internet Research</strong><small>जानकारी और रिसर्च</small></div>
-<div class="card"><div class="icon">🧠</div><strong>Smart Memory</strong><small>याद रखने की सुविधा जल्द</small></div>
-</section>
-<div id="messages"></div>
-<footer>BALVEER AI · Your Personal AI Experience</footer>
-</main>
-<div class="composer">
-<div class="inputrow">
-<input id="message" placeholder="BALVEER AI से कुछ पूछें...">
-<button onclick="sendMessage()">➤</button>
-</div>
+<div class="container">
+<h1>BALVEER AI</h1>
+<p>आपका अपना AI Assistant</p>
+<input id="question" placeholder="अपना सवाल लिखें">
+<br>
+<button onclick="askAI()">पूछें</button>
+<div id="response"></div>
 </div>
 <script>
-function sendMessage(){
-const input=document.getElementById('message');
-const value=input.value.trim();
-if(!value)return;
-const area=document.getElementById('messages');
-const bubble=document.createElement('div');
-bubble.className='msg user';
-bubble.textContent=value;
-area.appendChild(bubble);
-const note=document.createElement('div');
-note.className='msg system';
-note.textContent='आपका संदेश प्राप्त हुआ। AI कनेक्शन अगले चरण में जोड़ा जाएगा।';
-area.appendChild(note);
-input.value='';
-window.scrollTo(0,document.body.scrollHeight);
-}
-document.getElementById('message').addEventListener('keydown',function(e){
-if(e.key==='Enter')sendMessage();
-});
-function newChat(){
-document.getElementById('messages').innerHTML='';
-document.getElementById('message').value='';
+function askAI() {
+  const question = document.getElementById("question").value;
+  const response = document.getElementById("response");
+  if (!question.trim()) {
+    response.innerText = "कृपया अपना सवाल लिखें।";
+    return;
+  }
+  response.innerText = "BALVEER AI जल्द ही आपके सवालों का जवाब देगा।";
 }
 </script>
 </body>
