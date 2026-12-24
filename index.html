@@ -7,154 +7,167 @@
 <title>BALVEER AI</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#0b1220;
+ color:#fff;
+ font-family:Arial,sans-serif;
 }
-
-body {
-  margin: 0;
-  padding: 25px;
-  min-height: 100vh;
-  background: #101827;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
+header{
+ padding:20px;
+ background:#111d32;
+ border-bottom:1px solid #263750;
+ text-align:center;
 }
-
-.container {
-  max-width: 600px;
-  margin: 70px auto;
+header h1{color:#38d9ff;margin:0}
+header p{color:#aabbd0;margin:8px 0 0}
+.container{max-width:850px;margin:25px auto;padding:15px}
+.card{
+ background:#152238;
+ border:1px solid #263750;
+ border-radius:15px;
+ padding:18px;
+ margin-bottom:18px;
 }
-
-h1 {
-  color: #42d9ff;
-  font-size: 36px;
+h2{color:#38d9ff;font-size:20px}
+input{
+ width:100%;
+ padding:15px;
+ border-radius:10px;
+ border:0;
+ font-size:16px;
 }
-
-.subtitle {
-  color: #cbd5e1;
-  margin-bottom: 30px;
+button{
+ padding:13px;
+ border:0;
+ border-radius:9px;
+ background:#0891b2;
+ color:white;
+ font-size:16px;
+ cursor:pointer;
 }
-
-input {
-  width: 100%;
-  padding: 16px;
-  border-radius: 10px;
-  border: 1px solid #334155;
-  background: #ffffff;
-  color: #111827;
-  font-size: 16px;
+.ask{width:100%;margin-top:12px}
+#response{
+ white-space:pre-wrap;
+ line-height:1.7;
+ overflow-wrap:anywhere;
+ color:#e2e8f0;
 }
-
-button {
-  width: 100%;
-  padding: 15px;
-  margin-top: 15px;
-  border: none;
-  border-radius: 10px;
-  background: #0ea5e9;
-  color: white;
-  font-size: 17px;
-  font-weight: bold;
-  cursor: pointer;
+.menu{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
 }
-
-button:disabled {
-  opacity: 0.6;
-}
-
-#response {
-  margin-top: 25px;
-  padding: 15px;
-  background: #1e293b;
-  border-radius: 10px;
-  text-align: left;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.7;
-  min-height: 50px;
-}
+.menu button{background:#263b59}
+footer{text-align:center;color:#94a3b8;padding:20px}
 </style>
 </head>
 
 <body>
 
+<header>
+<h1>BALVEER AI</h1>
+<p>आपका Personal Hindi AI Assistant</p>
+</header>
+
 <div class="container">
 
-<h1>BALVEER AI</h1>
+<div class="card">
+<h2>नमस्ते! स्वागत है</h2>
+<p>मैं BALVEER AI हूँ। अपना सवाल पूछें।</p>
+</div>
 
-<p class="subtitle">आपका अपना AI Assistant</p>
+<div class="card">
+<h2>AI Assistant</h2>
+<input id="question" placeholder="अपना सवाल लिखें...">
+<button class="ask" id="askButton" onclick="askAI()">पूछें</button>
+<p id="response">BALVEER AI आपके सवाल का इंतजार कर रहा है।</p>
+</div>
 
-<input
-  id="question"
-  type="text"
-  placeholder="अपना सवाल लिखें..."
->
+<div class="card">
+<h2>आपके विभाग</h2>
+<div class="menu">
+<button onclick="quick('आज की महत्वपूर्ण खबरें बताओ')">समाचार</button>
+<button onclick="quick('आज की तकनीकी जानकारी बताओ')">टेक्नोलॉजी</button>
+<button onclick="quick('मेरे लिए एक दैनिक योजना बनाओ')">प्लानिंग</button>
+<button onclick="quick('भारत की सामान्य जानकारी बताओ')">ज्ञान</button>
+</div>
+</div>
 
-<button id="askButton" onclick="askAI()">
-पूछें
-</button>
+<div class="card">
+<h2>Daily Updates</h2>
+<p>यह विभाग आगे के चरण में लाइव अपडेट से जोड़ा जाएगा।</p>
+</div>
 
-<div id="response">
-नमस्ते! BALVEER AI में आपका स्वागत है।
+<div class="card">
+<h2>Voice Assistant</h2>
+<p>आवाज से सवाल पूछने की सुविधा आगे जोड़ी जाएगी।</p>
+<button onclick="voiceInput()">आवाज से बोलें</button>
 </div>
 
 </div>
+
+<footer>BALVEER AI · Private Personal Assistant</footer>
 
 <script>
 const WORKER_URL =
 "https://balveer-ai.balveersamerwal123-458.workers.dev";
 
-async function askAI() {
+async function askAI(){
+ const q=document.getElementById("question").value.trim();
+ const out=document.getElementById("response");
+ const btn=document.getElementById("askButton");
 
-  const question =
-    document.getElementById("question").value.trim();
+ if(!q){out.innerText="कृपया सवाल लिखें।";return;}
 
-  const response =
-    document.getElementById("response");
+ btn.disabled=true;
+ out.innerText="जवाब तैयार हो रहा है...";
 
-  const button =
-    document.getElementById("askButton");
+ try{
+  const r=await fetch(WORKER_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:q})
+  });
 
-  if (!question) {
-    response.innerText = "कृपया अपना सवाल लिखें।";
-    return;
+  const data=await r.json();
+
+  if(!r.ok){
+   out.innerText=data.error||"API Error: "+r.status;
+   return;
   }
 
-  button.disabled = true;
-  response.innerText = "BALVEER AI जवाब तैयार कर रहा है...";
+  out.innerText=data.reply||"कोई जवाब नहीं मिला।";
 
-  try {
+ }catch(e){
+  out.innerText="कनेक्शन समस्या: "+e.message;
+ }finally{
+  btn.disabled=false;
+ }
+}
 
-    const result = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        message: question
-      })
-    });
+function quick(q){
+ document.getElementById("question").value=q;
+ askAI();
+}
 
-    const data = await result.json();
+function voiceInput(){
+ const SpeechRecognition =
+ window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    if (!result.ok) {
-      response.innerText =
-        data.error || "त्रुटि: " + result.status;
-      return;
-    }
+ if(!SpeechRecognition){
+  alert("इस ब्राउज़र में Voice सुविधा उपलब्ध नहीं है।");
+  return;
+ }
 
-    response.innerText =
-      data.reply || "AI से जवाब नहीं मिला।";
-
-  } catch (error) {
-
-    response.innerText =
-      "कनेक्शन त्रुटि: " + error.message;
-
-  } finally {
-    button.disabled = false;
-  }
+ const recognition=new SpeechRecognition();
+ recognition.lang="hi-IN";
+ recognition.onresult=(e)=>{
+  document.getElementById("question").value=
+  e.results[0][0].transcript;
+ };
+ recognition.start();
 }
 </script>
 
