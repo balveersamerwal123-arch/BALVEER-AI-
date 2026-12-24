@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -8,22 +7,13 @@
 <title>BALVEER AI</title>
 <style>
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
   background: #101827;
   color: white;
+  font-family: Arial, sans-serif;
   text-align: center;
+  padding: 25px;
 }
-.container {
-  padding: 30px 18px;
-}
-h1 {
-  color: #42d9ff;
-  margin-top: 45px;
-}
-p {
-  color: #cbd5e1;
-}
+h1 { color: #42d9ff; margin-top: 60px; }
 input {
   width: 90%;
   padding: 14px;
@@ -42,28 +32,49 @@ button {
 }
 #response {
   margin-top: 25px;
-  color: #7dd3fc;
+  white-space: pre-wrap;
+  line-height: 1.6;
 }
 </style>
 </head>
 <body>
-<div class="container">
 <h1>BALVEER AI</h1>
 <p>आपका अपना AI Assistant</p>
+
 <input id="question" placeholder="अपना सवाल लिखें">
 <br>
 <button onclick="askAI()">पूछें</button>
 <div id="response"></div>
-</div>
+
 <script>
-function askAI() {
-  const question = document.getElementById("question").value;
+const WORKER_URL = balveer-ai.balveersamerwal123-458.workers.dev";
+
+async function askAI() {
+  const question = document.getElementById("question").value.trim();
   const response = document.getElementById("response");
-  if (!question.trim()) {
+
+  if (!question) {
     response.innerText = "कृपया अपना सवाल लिखें।";
     return;
   }
-  response.innerText = "BALVEER AI जल्द ही आपके सवालों का जवाब देगा।";
+
+  response.innerText = "BALVEER AI जवाब तैयार कर रहा है...";
+
+  try {
+    const result = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: question })
+    });
+
+    const data = await result.json();
+
+    if (!result.ok) throw new Error("Request failed");
+
+    response.innerText = data.reply || data.error || "जवाब नहीं मिला।";
+  } catch (error) {
+    response.innerText = "कनेक्शन में समस्या है। कृपया फिर कोशिश करें।";
+  }
 }
 </script>
 </body>
