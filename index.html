@@ -1,157 +1,29 @@
 
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BALVEER AI</title>
+const BALVEER_AI_API =
+  "https://balveer-ai.balveersamerwal123-458.workers.dev/";
 
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#101827;
- color:white;
- font-family:Arial,sans-serif;
- padding:16px;
-}
-header{
- text-align:center;
- padding:20px;
- background:#182b45;
- border-radius:15px;
-}
-h1{color:#35d5ff;margin:0}
-#status{
- color:#9caec5;
- margin-top:10px;
- font-size:13px;
-}
-#chat{
- height:55vh;
- overflow-y:auto;
- margin:15px 0;
- padding:12px;
- background:#182438;
- border-radius:12px;
-}
-.msg{
- padding:12px;
- margin:10px 0;
- border-radius:10px;
- line-height:1.5;
- white-space:pre-wrap;
- overflow-wrap:anywhere;
-}
-.user{background:#174b70}
-.ai{background:#26364d}
-.controls{display:flex;gap:8px}
-input{
- flex:1;
- min-width:0;
- padding:14px;
- border:0;
- border-radius:10px;
- font-size:16px;
-}
-button{
- padding:12px;
- border:0;
- border-radius:10px;
- background:#16b9e8;
- color:#071421;
- font-weight:bold;
-}
-#send{min-width:75px}
-</style>
-</head>
+async function sendToBalveerAI(message) {
+  try {
+    const response = await fetch(BALVEER_AI_API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: message
+      })
+    });
 
-<body>
+    const data = await response.json();
 
-<header>
-<h1>BALVEER AI</h1>
-<p>YOUR PERSONAL AI ASSISTANT</p>
-<div id="status">सिस्टम तैयार है</div>
-</header>
+    if (!response.ok) {
+      throw new Error(data.error || "AI जवाब नहीं मिल पाया।");
+    }
 
-<div id="chat">
-<div class="msg ai">
-नमस्ते! मैं BALVEER AI हूं।
-आपकी क्या सहायता कर सकता हूं?
-</div>
-</div>
+    return data.answer || "अभी कोई जवाब नहीं मिला।";
 
-<div class="controls">
-<input id="message" placeholder="अपना सवाल लिखें...">
-<button id="send">Send</button>
-</div>
-
-<script>
-const WORKER_URL = "PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE";
-
-const chat = document.getElementById("chat");
-const input = document.getElementById("message");
-const status = document.getElementById("status");
-const send = document.getElementById("send");
-
-function addMessage(text,type){
- const div=document.createElement("div");
- div.className="msg "+type;
- div.textContent=text;
- chat.appendChild(div);
- chat.scrollTop=chat.scrollHeight;
-}
-
-async function sendMessage(){
- const message=input.value.trim();
- if(!message)return;
-
- addMessage(message,"user");
- input.value="";
- send.disabled=true;
- status.textContent="BALVEER AI जवाब तैयार कर रहा है...";
-
- try{
-  if(WORKER_URL.includes("PASTE_")){
-   throw new Error("Worker URL अभी सेट नहीं किया गया है।");
+  } catch (error) {
+    console.error("BALVEER AI Error:", error);
+    return "कनेक्शन में समस्या है। कृपया दोबारा कोशिश करें।";
   }
-
-  const response=await fetch(WORKER_URL,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({message:message})
-  });
-
-  const data=await response.json();
-
-  if(!response.ok){
-   throw new Error(data.error || "Server Error "+response.status);
-  }
-
-  const answer=data.reply || data.answer || data.output;
-
-  if(!answer){
-   throw new Error("AI का जवाब नहीं मिला। Worker response जांचें।");
-  }
-
-  addMessage(answer,"ai");
-  status.textContent="BALVEER AI ऑनलाइन है";
-
- }catch(error){
-  addMessage("कनेक्शन समस्या: "+error.message,"ai");
-  status.textContent="कनेक्शन जांच आवश्यक है";
- }finally{
-  send.disabled=false;
-  input.focus();
- }
 }
-
-send.addEventListener("click",sendMessage);
-
-input.addEventListener("keydown",e=>{
- if(e.key==="Enter")sendMessage();
-});
-</script>
-
-</body>
-</html>
