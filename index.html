@@ -9,21 +9,19 @@ async function sendToBalveerAI(message) {
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({
-        message: message
-      })
+      body: JSON.stringify({ message: message })
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "AI जवाब नहीं मिल पाया।");
+      throw new Error(data.error || "AI connection failed");
     }
 
-    return data.answer || "अभी कोई जवाब नहीं मिला।";
+    return data.reply || data.response || "AI से जवाब नहीं मिला।";
 
   } catch (error) {
     console.error("BALVEER AI Error:", error);
-    return "कनेक्शन में समस्या है। कृपया दोबारा कोशिश करें।";
+    return "AI कनेक्शन में समस्या है: " + error.message;
   }
 }
