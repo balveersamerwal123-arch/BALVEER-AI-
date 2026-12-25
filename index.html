@@ -1,27 +1,420 @@
 
-const BALVEER_AI_API =
-  "https://balveer-ai.balveersamerwal123-458.workers.dev/";
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BALVEER AI - JARVIS</title>
 
-async function sendToBalveerAI(message) {
-  try {
-    const response = await fetch(BALVEER_AI_API, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ message: message })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "AI connection failed");
-    }
-
-    return data.reply || data.response || "AI से जवाब नहीं मिला।";
-
-  } catch (error) {
-    console.error("BALVEER AI Error:", error);
-    return "AI कनेक्शन में समस्या है: " + error.message;
-  }
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#08111f;
+ color:#eaf6ff;
+ font-family:Arial,sans-serif;
 }
+header{
+ background:#10243b;
+ padding:20px;
+ text-align:center;
+ border-bottom:1px solid #1d5275;
+}
+header h1{
+ margin:0;
+ color:#36c9ff;
+ letter-spacing:3px;
+}
+header p{color:#9bbbd0;margin:8px 0 0}
+.container{
+ max-width:950px;
+ margin:auto;
+ padding:15px;
+}
+.panel{
+ background:#102238;
+ border:1px solid #24435e;
+ border-radius:14px;
+ padding:15px;
+ margin-bottom:15px;
+}
+h2{
+ color:#45cfff;
+ font-size:19px;
+ margin-top:0;
+}
+#chatBox{
+ height:380px;
+ overflow-y:auto;
+ padding:10px;
+ background:#071525;
+ border-radius:10px;
+}
+.msg{
+ padding:11px 13px;
+ margin:9px 0;
+ border-radius:10px;
+ max-width:90%;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:1.5;
+}
+.user{
+ background:#164e75;
+ margin-left:auto;
+}
+.ai{
+ background:#183047;
+ border:1px solid #28516d;
+ margin-right:auto;
+}
+.inputArea{
+ display:flex;
+ gap:8px;
+ margin-top:12px;
+}
+input,button{
+ padding:13px;
+ border-radius:9px;
+ border:none;
+ font-size:15px;
+}
+input{
+ flex:1;
+ min-width:0;
+ background:#eaf6ff;
+ color:#102238;
+}
+button{
+ background:#00a9e8;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.5}
+.taskRow{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ padding:10px;
+ border-bottom:1px solid #29435b;
+}
+.taskRow input{flex:0 0 auto}
+.taskRow span{flex:1;overflow-wrap:anywhere}
+.done{text-decoration:line-through;opacity:.5}
+.small{
+ font-size:12px;
+ color:#91b3c9;
+}
+.status{
+ color:#7ee6b2;
+ font-size:13px;
+ margin-top:10px;
+}
+footer{
+ text-align:center;
+ padding:20px;
+ color:#7294aa;
+ font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>BALVEER AI</h1>
+ <p>PERSONAL AI ASSISTANT • JARVIS SYSTEM</p>
+</header>
+
+<div class="container">
+
+ <section class="panel">
+  <h2>AI Assistant</h2>
+  <div id="chatBox"></div>
+
+  <div class="inputArea">
+   <input id="messageInput"
+    placeholder="बालवीर AI से कुछ पूछें..."
+    autocomplete="off">
+   <button id="sendBtn" onclick="sendMessage()">Send</button>
+  </div>
+
+  <div class="status" id="status">
+   सिस्टम तैयार है।
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2>My Tasks</h2>
+
+  <div class="inputArea">
+   <input id="taskInput"
+    placeholder="नया Task लिखें...">
+   <button onclick="addTask()">Add</button>
+  </div>
+
+  <div id="taskList"></div>
+ </section>
+
+</div>
+
+<footer>
+ BALVEER AI • Your Personal Assistant
+</footer>
+
+<script>
+
+/* AI SERVER CONNECTION */
+
+const BALVEER_AI_API =
+"https://balveer-ai.balveersamerwal123-458.workers.dev/";
+
+/* CHAT STORAGE */
+
+let chatHistory =
+JSON.parse(localStorage.getItem("balveerChat") || "[]");
+
+function saveChat(){
+ localStorage.setItem(
+  "balveerChat",
+  JSON.stringify(chatHistory)
+ );
+}
+
+function addMessage(text,type){
+ const box=document.getElementById("chatBox");
+ const div=document.createElement("div");
+
+ div.className="msg "+type;
+ div.textContent=text;
+
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
+}
+
+function renderChat(){
+ const box=document.getElementById("chatBox");
+ box.innerHTML="";
+
+ if(chatHistory.length===0){
+  addMessage(
+   "नमस्ते! मैं BALVEER AI हूँ। आपकी क्या सहायता कर सकता हूँ?",
+   "ai"
+  );
+  return;
+ }
+
+ chatHistory.forEach(item=>{
+  addMessage(item.text,item.type);
+ });
+}
+
+/* SEND MESSAGE TO AI */
+
+async function sendToBalveerAI(message){
+
+ const response=await fetch(BALVEER_AI_API,{
+  method:"POST",
+  headers:{
+   "Content-Type":"application/json"
+  },
+  body:JSON.stringify({
+   message:message
+  })
+ });
+
+ const data=await response.json();
+
+ if(!response.ok){
+  throw new Error(
+   data.error || "AI Server Error"
+  );
+ }
+
+ const reply=data.reply || data.response;
+
+ if(!reply){
+  throw new Error("AI ने कोई जवाब नहीं भेजा।");
+ }
+
+ return reply;
+}
+
+/* CHAT FUNCTION */
+
+async function sendMessage(){
+
+ const input=document.getElementById("messageInput");
+ const btn=document.getElementById("sendBtn");
+ const status=document.getElementById("status");
+
+ const message=input.value.trim();
+
+ if(!message)return;
+
+ input.value="";
+
+ chatHistory.push({
+  text:message,
+  type:"user"
+ });
+
+ addMessage(message,"user");
+ saveChat();
+
+ btn.disabled=true;
+ status.textContent="BALVEER AI जवाब तैयार कर रहा है...";
+
+ try{
+
+  const reply=await sendToBalveerAI(message);
+
+  chatHistory.push({
+   text:reply,
+   type:"ai"
+  });
+
+  addMessage(reply,"ai");
+  saveChat();
+
+  status.textContent="AI कनेक्शन सफल।";
+
+ }catch(error){
+
+  const errorMessage=
+   "कनेक्शन में समस्या: "+error.message;
+
+  addMessage(errorMessage,"ai");
+
+  status.textContent="AI Server से कनेक्शन नहीं हो पाया।";
+
+ }finally{
+
+  btn.disabled=false;
+  input.focus();
+
+ }
+}
+
+/* ENTER KEY */
+
+document.getElementById("messageInput")
+.addEventListener("keydown",function(e){
+
+ if(e.key==="Enter"){
+  sendMessage();
+ }
+
+});
+
+/* TASK SYSTEM */
+
+function getTasks(){
+ return JSON.parse(
+  localStorage.getItem("balveerTasks") || "[]"
+ );
+}
+
+function saveTasks(tasks){
+ localStorage.setItem(
+  "balveerTasks",
+  JSON.stringify(tasks)
+ );
+}
+
+function addTask(){
+
+ const input=document.getElementById("taskInput");
+ const text=input.value.trim();
+
+ if(!text)return;
+
+ const tasks=getTasks();
+
+ tasks.push({
+  text:text,
+  done:false
+ });
+
+ saveTasks(tasks);
+
+ input.value="";
+ showTasks();
+}
+
+function toggleTask(index){
+
+ const tasks=getTasks();
+
+ tasks[index].done=!tasks[index].done;
+
+ saveTasks(tasks);
+ showTasks();
+}
+
+function deleteTask(index){
+
+ const tasks=getTasks();
+
+ tasks.splice(index,1);
+
+ saveTasks(tasks);
+ showTasks();
+}
+
+function showTasks(){
+
+ const list=document.getElementById("taskList");
+ const tasks=getTasks();
+
+ list.innerHTML="";
+
+ if(tasks.length===0){
+  list.textContent="अभी कोई Task सेव नहीं है।";
+  return;
+ }
+
+ tasks.forEach((task,index)=>{
+
+  const div=document.createElement("div");
+  div.className="taskRow";
+
+  const check=document.createElement("input");
+  check.type="checkbox";
+  check.checked=task.done;
+
+  check.addEventListener("change",()=>{
+   toggleTask(index);
+  });
+
+  const span=document.createElement("span");
+  span.textContent=task.text;
+
+  if(task.done){
+   span.className="done";
+  }
+
+  const del=document.createElement("button");
+  del.textContent="Delete";
+  del.style.background="#a93636";
+
+  del.addEventListener("click",()=>{
+   deleteTask(index);
+  });
+
+  div.append(check,span,del);
+  list.appendChild(div);
+
+ });
+}
+
+/* START SYSTEM */
+
+renderChat();
+showTasks();
+
+</script>
+
+</body>
+</html>
