@@ -9,52 +9,145 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;background:#07111f;color:#eaf5ff;
- font-family:Arial,sans-serif
+ margin:0;
+ background:#07111f;
+ color:#eaf5ff;
+ font-family:Arial,sans-serif;
 }
+
 header{
- padding:18px;background:#0c1b2e;
+ padding:18px;
+ background:#0c1b2e;
  border-bottom:1px solid #193650;
- display:flex;justify-content:space-between;align-items:center
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
 }
-.logo{font-size:23px;font-weight:bold;color:#39d9ff}
-.status{font-size:12px;color:#ffc857}
-main{max-width:950px;margin:auto;padding:18px}
-.welcome{text-align:center;margin:25px 0}
-.welcome h1{color:#39d9ff;font-size:30px}
-.welcome p{color:#9bb5ca}
-.actions{display:flex;gap:10px;justify-content:center}
+
+.logo{
+ font-size:23px;
+ font-weight:bold;
+ color:#39d9ff;
+}
+
+.status{
+ font-size:12px;
+ color:#ffc857;
+}
+
+main{
+ max-width:950px;
+ margin:auto;
+ padding:18px;
+}
+
+.welcome{
+ text-align:center;
+ margin:25px 0;
+}
+
+.welcome h1{
+ color:#39d9ff;
+ font-size:30px;
+}
+
+.welcome p{
+ color:#9bb5ca;
+}
+
+.actions{
+ display:flex;
+ gap:10px;
+ justify-content:center;
+ flex-wrap:wrap;
+}
+
 button{
- background:#12304a;color:white;
- border:1px solid #245477;padding:12px 16px;
- border-radius:10px;cursor:pointer
+ background:#12304a;
+ color:white;
+ border:1px solid #245477;
+ padding:12px 16px;
+ border-radius:10px;
+ cursor:pointer;
 }
-button:hover{background:#155078}
-button:disabled{opacity:.5;cursor:not-allowed}
+
+button:hover{
+ background:#155078;
+}
+
+button:disabled{
+ opacity:.5;
+ cursor:not-allowed;
+}
+
 #chat{
- height:55vh;min-height:300px;overflow-y:auto;
- background:#0b1929;border:1px solid #193650;
- border-radius:15px;padding:15px
+ height:55vh;
+ min-height:300px;
+ overflow-y:auto;
+ background:#0b1929;
+ border:1px solid #193650;
+ border-radius:15px;
+ padding:15px;
 }
+
 .message{
- padding:12px 15px;margin:12px 0;
- border-radius:12px;max-width:88%;
- white-space:pre-wrap;overflow-wrap:anywhere;
- line-height:1.6
+ padding:12px 15px;
+ margin:12px 0;
+ border-radius:12px;
+ max-width:88%;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:1.6;
 }
-.user{background:#12496b;margin-left:auto}
-.ai{background:#17283c;margin-right:auto}
-.input-area{display:flex;gap:9px;margin-top:13px}
+
+.user{
+ background:#12496b;
+ margin-left:auto;
+}
+
+.ai{
+ background:#17283c;
+ margin-right:auto;
+}
+
+.input-area{
+ display:flex;
+ gap:9px;
+ margin-top:13px;
+}
+
 input{
- flex:1;min-width:0;padding:15px;
- border-radius:10px;border:1px solid #245477;
- background:#102238;color:white;font-size:16px;
- outline:none
+ flex:1;
+ min-width:0;
+ padding:15px;
+ border-radius:10px;
+ border:1px solid #245477;
+ background:#102238;
+ color:white;
+ font-size:16px;
+ outline:none;
 }
-#send{background:#087eae;font-weight:bold}
-#typing{display:none;color:#39d9ff;padding:9px}
-footer{text-align:center;color:#7894a9;font-size:12px;padding:20px}
+
+#send{
+ background:#087eae;
+ font-weight:bold;
+}
+
+#typing{
+ display:none;
+ color:#39d9ff;
+ padding:9px;
+}
+
+footer{
+ text-align:center;
+ color:#7894a9;
+ font-size:12px;
+ padding:20px;
+}
+
 @media(max-width:500px){
  main{padding:10px}
  .welcome h1{font-size:25px}
@@ -76,6 +169,7 @@ footer{text-align:center;color:#7894a9;font-size:12px;padding:20px}
 <section class="welcome">
  <h1>BALVEER AI JARVIS</h1>
  <p>Your Personal Smart AI Assistant</p>
+
  <div class="actions">
   <button id="newChat">＋ New Chat</button>
   <button id="clearChat">Clear Chat</button>
@@ -89,18 +183,28 @@ footer{text-align:center;color:#7894a9;font-size:12px;padding:20px}
  </div>
 </section>
 
-<div id="typing">BALVEER AI जवाब तैयार कर रहा है...</div>
+<div id="typing">
+ BALVEER AI जवाब तैयार कर रहा है...
+</div>
 
 <div class="input-area">
- <input id="message" placeholder="अपना सवाल लिखें..." autocomplete="off">
+ <input
+  id="message"
+  type="text"
+  placeholder="अपना सवाल लिखें..."
+  autocomplete="off"
+ >
  <button id="send">Send ➤</button>
 </div>
 
 </main>
 
-<footer>BALVEER AI • Streaming Engine v4</footer>
+<footer>
+ BALVEER AI • Smart Streaming Assistant v5
+</footer>
 
 <script>
+
 const API =
 "https://balveer-ai.balveersamerwal123-458.workers.dev/";
 
@@ -117,223 +221,413 @@ try {
  messages = JSON.parse(
   localStorage.getItem("balveer_chat") || "[]"
  );
- if(!Array.isArray(messages)) messages=[];
+
+ if (!Array.isArray(messages)) {
+  messages = [];
+ }
 } catch {
- messages=[];
+ messages = [];
 }
 
-function saveMessages(){
+function saveMessages() {
  try {
   localStorage.setItem(
    "balveer_chat",
    JSON.stringify(messages.slice(-100))
   );
- } catch {}
+ } catch(error) {
+  console.error("Storage error:",error);
+ }
 }
 
-function addMessage(text,type,save=true){
- const div=document.createElement("div");
- div.className="message "+type;
- div.textContent=text;
- chat.appendChild(div);
- chat.scrollTop=chat.scrollHeight;
+function addMessage(text,type,save=true) {
 
- if(save){
+ const div = document.createElement("div");
+
+ div.className = "message " + type;
+ div.textContent = text;
+
+ chat.appendChild(div);
+ chat.scrollTop = chat.scrollHeight;
+
+ if(save) {
   messages.push({text,type});
-  messages=messages.slice(-100);
+  messages = messages.slice(-100);
   saveMessages();
  }
+
  return div;
 }
 
-function restoreChat(){
- if(messages.length){
+function restoreChat() {
+
+ if(messages.length) {
+
   chat.replaceChildren();
-  messages.forEach(m=>addMessage(m.text,m.type,false));
+
+  messages.forEach(item => {
+   addMessage(item.text,item.type,false);
+  });
  }
 }
 
 restoreChat();
 
-async function checkConnection(){
- try{
-  const r=await fetch(API);
-  const d=await r.json();
+async function checkConnection() {
 
-  if(d.success){
-   status.textContent="● AI ONLINE";
-   status.style.color="#48e49b";
-  }else{
-   status.textContent="● ERROR";
+ try {
+
+  const response = await fetch(API);
+  const data = await response.json();
+
+  if(data.success) {
+
+   status.textContent = "● AI ONLINE";
+   status.style.color = "#48e49b";
+
+  } else {
+
+   status.textContent = "● CONNECTION ERROR";
   }
- }catch{
-  status.textContent="● OFFLINE";
+
+ } catch(error) {
+
+  status.textContent = "● OFFLINE";
+  status.style.color = "#ffc857";
  }
 }
 
-function getStreamText(data){
- if(typeof data==="string") return data;
+// Extract text from Cloudflare AI events.
 
- return (
-  data?.response ??
-  data?.choices?.[0]?.delta?.content ??
-  data?.choices?.[0]?.message?.content ??
-  data?.delta?.content ??
-  ""
- );
+function extractText(data) {
+
+ if(typeof data === "string") {
+  return data;
+ }
+
+ if(!data || typeof data !== "object") {
+  return "";
+ }
+
+ if(typeof data.response === "string") {
+  return data.response;
+ }
+
+ if(typeof data.delta === "string") {
+  return data.delta;
+ }
+
+ if(typeof data.choices?.[0]?.delta?.content === "string") {
+  return data.choices[0].delta.content;
+ }
+
+ if(typeof data.choices?.[0]?.message?.content === "string") {
+  return data.choices[0].message.content;
+ }
+
+ return "";
 }
 
-async function sendMessage(){
- const question=input.value.trim();
+// Process one Server-Sent Event.
 
- if(!question || busy) return;
+function processEvent(eventText,onText) {
 
- busy=true;
- send.disabled=true;
+ const lines = eventText.split(/\r?\n/);
 
- addMessage(question,"user");
- input.value="";
- typing.style.display="block";
+ for(const line of lines) {
 
- let answer="";
- let aiBubble=null;
+  if(!line.startsWith("data:")) {
+   continue;
+  }
 
- try{
-  const response=await fetch(API,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({message:question})
-  });
+  const raw = line.slice(5).trim();
 
-  if(!response.ok){
-   let errorData={};
-   try{errorData=await response.json()}catch{}
+  if(!raw || raw === "[DONE]") {
+   continue;
+  }
+
+  try {
+
+   const data = JSON.parse(raw);
+   const text = extractText(data);
+
+   if(text) {
+    onText(text);
+   }
+
+  } catch(error) {
+
+   // Handle plain-text streaming chunks.
+   onText(raw);
+  }
+ }
+}
+
+// Read streaming response safely.
+
+async function readStreamingResponse(response,onText) {
+
+ const contentType =
+  response.headers.get("content-type") || "";
+
+ // Normal JSON response support.
+
+ if(
+  contentType.includes("application/json")
+ ) {
+
+  const data = await response.json();
+
+  if(data.success === false) {
    throw new Error(
-    errorData.details ||
-    errorData.error ||
-    "Server error: "+response.status
+    data.details || data.error || "AI error"
    );
   }
 
-  if(!response.body){
-   throw new Error("Streaming response unavailable");
+  const text = data.reply || data.answer;
+
+  if(text) {
+   onText(text);
+   return;
   }
 
-  aiBubble=addMessage("","ai",false);
+  throw new Error("AI ने खाली जवाब दिया।");
+ }
 
-  const reader=response.body.getReader();
-  const decoder=new TextDecoder();
-  let buffer="";
+ if(!response.body) {
+  throw new Error("Streaming उपलब्ध नहीं है।");
+ }
 
-  while(true){
-   const {value,done}=await reader.read();
+ const reader = response.body.getReader();
+ const decoder = new TextDecoder();
 
-   if(done) break;
+ let buffer = "";
+ let received = false;
 
-   buffer+=decoder.decode(value,{stream:true});
+ while(true) {
 
-   const lines=buffer.split("\n");
-   buffer=lines.pop() || "";
+  const result = await reader.read();
 
-   for(const line of lines){
-    const trimmed=line.trim();
+  if(result.done) {
+   break;
+  }
 
-    if(!trimmed.startsWith("data:")) continue;
+  buffer += decoder.decode(
+   result.value,
+   {stream:true}
+  );
 
-    const raw=trimmed.slice(5).trim();
+  // Support both LF and CRLF event boundaries.
+  const events = buffer.split(/\r?\n\r?\n/);
 
-    if(!raw || raw==="[DONE]") continue;
+  buffer = events.pop() || "";
 
-    try{
-     const data=JSON.parse(raw);
-     const piece=getStreamText(data);
+  for(const event of events) {
 
-     if(piece){
-      answer+=piece;
-      aiBubble.textContent=answer;
-      chat.scrollTop=chat.scrollHeight;
-     }
-    }catch{
-     // Ignore incomplete or non-JSON SSE events.
-    }
+   processEvent(event,text => {
+
+    received = true;
+    onText(text);
+
+   });
+  }
+ }
+
+ buffer += decoder.decode();
+
+ if(buffer.trim()) {
+
+  processEvent(buffer,text => {
+
+   received = true;
+   onText(text);
+
+  });
+ }
+
+ if(!received) {
+  throw new Error("AI ने कोई जवाब नहीं भेजा।");
+ }
+}
+
+async function sendMessage() {
+
+ const question = input.value.trim();
+
+ if(!question || busy) {
+  return;
+ }
+
+ busy = true;
+ send.disabled = true;
+
+ addMessage(question,"user");
+
+ input.value = "";
+ typing.style.display = "block";
+
+ let answer = "";
+ let aiBubble = null;
+
+ try {
+
+  const controller = new AbortController();
+
+  const timeout = setTimeout(
+   () => controller.abort(),
+   90000
+  );
+
+  let response;
+
+  try {
+
+   response = await fetch(API,{
+
+    method:"POST",
+
+    headers:{
+     "Content-Type":"application/json"
+    },
+
+    body:JSON.stringify({
+     message:question
+    }),
+
+    signal:controller.signal
+
+   });
+
+  } finally {
+
+   clearTimeout(timeout);
+  }
+
+  if(!response.ok) {
+
+   const errorText = await response.text();
+
+   let errorMessage = errorText;
+
+   try {
+    const errorData = JSON.parse(errorText);
+    errorMessage =
+     errorData.details ||
+     errorData.error ||
+     errorText;
+   } catch {}
+
+   throw new Error(errorMessage);
+  }
+
+  aiBubble = addMessage("","ai",false);
+
+  await readStreamingResponse(
+   response,
+   text => {
+
+    answer += text;
+
+    aiBubble.textContent = answer;
+
+    chat.scrollTop = chat.scrollHeight;
+
    }
+  );
+
+  if(!answer.trim()) {
+   throw new Error("खाली जवाब मिला।");
   }
 
-  buffer+=decoder.decode();
+  messages.push({
+   text:answer,
+   type:"ai"
+  });
 
-  for(const line of buffer.split("\n")){
-   const trimmed=line.trim();
-   if(!trimmed.startsWith("data:")) continue;
-
-   const raw=trimmed.slice(5).trim();
-   if(!raw || raw==="[DONE]") continue;
-
-   try{
-    const piece=getStreamText(JSON.parse(raw));
-    if(piece){
-     answer+=piece;
-     aiBubble.textContent=answer;
-    }
-   }catch{}
-  }
-
-  if(!answer.trim()){
-   throw new Error("AI ने कोई जवाब नहीं भेजा।");
-  }
-
-  messages.push({text:answer,type:"ai"});
-  messages=messages.slice(-100);
+  messages = messages.slice(-100);
   saveMessages();
 
-  status.textContent="● AI ONLINE";
-  status.style.color="#48e49b";
+  status.textContent = "● AI ONLINE";
+  status.style.color = "#48e49b";
 
- }catch(error){
+ } catch(error) {
 
-  if(aiBubble) aiBubble.remove();
+  if(aiBubble) {
+   aiBubble.remove();
+  }
 
   addMessage(
-   "समस्या: "+error.message,
+   error.name === "AbortError"
+    ? "जवाब आने में समय लग रहा है। दोबारा कोशिश करें।"
+    : "समस्या: " + error.message,
    "ai"
   );
 
-  status.textContent="● CHECK CONNECTION";
-  status.style.color="#ffc857";
+  status.textContent = "● CHECK CONNECTION";
+  status.style.color = "#ffc857";
 
- }finally{
-  typing.style.display="none";
-  busy=false;
-  send.disabled=false;
+ } finally {
+
+  typing.style.display = "none";
+  busy = false;
+  send.disabled = false;
   input.focus();
  }
 }
 
-send.addEventListener("click",sendMessage);
+send.addEventListener(
+ "click",
+ sendMessage
+);
 
-input.addEventListener("keydown",e=>{
- if(e.key==="Enter" && !e.shiftKey){
-  e.preventDefault();
-  sendMessage();
+input.addEventListener(
+ "keydown",
+ event => {
+
+  if(event.key === "Enter" && !event.shiftKey) {
+
+   event.preventDefault();
+   sendMessage();
+  }
  }
+);
+
+document.getElementById("newChat")
+.addEventListener("click",() => {
+
+ if(busy) return;
+
+ messages = [];
+ saveMessages();
+
+ chat.replaceChildren();
+
+ addMessage(
+  "नमस्ते! नया चैट शुरू करें।",
+  "ai",
+  false
+ );
 });
 
-document.getElementById("newChat").onclick=()=>{
- if(busy)return;
- messages=[];
- saveMessages();
- chat.replaceChildren();
- addMessage("नमस्ते! नया चैट शुरू करें।","ai",false);
-};
+document.getElementById("clearChat")
+.addEventListener("click",() => {
 
-document.getElementById("clearChat").onclick=()=>{
- if(busy)return;
- messages=[];
+ if(busy) return;
+
+ messages = [];
  saveMessages();
+
  chat.replaceChildren();
- addMessage("Chat साफ हो गई है।","ai",false);
-};
+
+ addMessage(
+  "Chat साफ हो गई है। नया सवाल पूछिए।",
+  "ai",
+  false
+ );
+});
 
 checkConnection();
+
 </script>
 
 </body>
