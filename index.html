@@ -10,61 +10,56 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- background:#07111f;
- color:#eaf5ff;
- font-family:Arial,sans-serif;
+ margin:0;background:#07111f;color:#eaf5ff;
+ font-family:Arial,sans-serif
 }
 header{
- padding:18px;
- background:#0c1b2e;
- border-bottom:1px solid #173650;
- display:flex;
- justify-content:space-between;
- align-items:center;
+ padding:18px;background:#0c1b2e;
+ border-bottom:1px solid #193650;
+ display:flex;justify-content:space-between;align-items:center
 }
 .logo{font-size:23px;font-weight:bold;color:#39d9ff}
 .status{font-size:12px;color:#ffc857}
-main{max-width:900px;margin:auto;padding:18px}
-.welcome{text-align:center;margin:30px 0}
+main{max-width:950px;margin:auto;padding:18px}
+.welcome{text-align:center;margin:25px 0}
 .welcome h1{color:#39d9ff;font-size:30px}
 .welcome p{color:#9bb5ca}
-.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.actions{display:flex;gap:10px;justify-content:center}
 button{
- background:#12304a;color:white;border:1px solid #245477;
- padding:11px 16px;border-radius:10px;cursor:pointer;
+ background:#12304a;color:white;
+ border:1px solid #245477;padding:12px 16px;
+ border-radius:10px;cursor:pointer
 }
 button:hover{background:#155078}
+button:disabled{opacity:.5;cursor:not-allowed}
 #chat{
- height:52vh;min-height:300px;overflow-y:auto;
+ height:55vh;min-height:300px;overflow-y:auto;
  background:#0b1929;border:1px solid #193650;
- border-radius:15px;padding:15px;
+ border-radius:15px;padding:15px
 }
 .message{
  padding:12px 15px;margin:12px 0;
- border-radius:12px;max-width:85%;
+ border-radius:12px;max-width:88%;
  white-space:pre-wrap;overflow-wrap:anywhere;
- line-height:1.5;
+ line-height:1.6
 }
 .user{background:#12496b;margin-left:auto}
 .ai{background:#17283c;margin-right:auto}
-#typing{color:#39d9ff;padding:8px;display:none}
-.input-area{
- display:flex;gap:9px;margin-top:13px;
-}
+.input-area{display:flex;gap:9px;margin-top:13px}
 input{
  flex:1;min-width:0;padding:15px;
  border-radius:10px;border:1px solid #245477;
  background:#102238;color:white;font-size:16px;
- outline:none;
+ outline:none
 }
 #send{background:#087eae;font-weight:bold}
+#typing{display:none;color:#39d9ff;padding:9px}
 footer{text-align:center;color:#7894a9;font-size:12px;padding:20px}
 @media(max-width:500px){
  main{padding:10px}
  .welcome h1{font-size:25px}
  #chat{height:55vh}
- .message{max-width:95%}
+ .message{max-width:96%}
 }
 </style>
 </head>
@@ -77,36 +72,33 @@ footer{text-align:center;color:#7894a9;font-size:12px;padding:20px}
 </header>
 
 <main>
- <section class="welcome">
-  <h1>BALVEER AI JARVIS</h1>
-  <p>आपका अपना Smart AI Assistant</p>
-  <div class="actions">
-   <button id="newChat">＋ New Chat</button>
-   <button id="clearChat">Clear Chat</button>
-  </div>
- </section>
 
- <section id="chat" aria-live="polite">
-  <div class="message ai">
-   नमस्ते! मैं BALVEER AI हूँ।
-   बताइए, आज मैं आपकी क्या मदद कर सकता हूँ?
-  </div>
- </section>
-
- <div id="typing">BALVEER AI जवाब तैयार कर रहा है...</div>
-
- <div class="input-area">
-  <input id="message"
-   type="text"
-   placeholder="अपना सवाल लिखें..."
-   autocomplete="off">
-  <button id="send">Send ➤</button>
+<section class="welcome">
+ <h1>BALVEER AI JARVIS</h1>
+ <p>Your Personal Smart AI Assistant</p>
+ <div class="actions">
+  <button id="newChat">＋ New Chat</button>
+  <button id="clearChat">Clear Chat</button>
  </div>
+</section>
+
+<section id="chat" aria-live="polite">
+ <div class="message ai">
+ नमस्ते! मैं BALVEER AI हूँ।
+ अपना सवाल पूछिए।
+ </div>
+</section>
+
+<div id="typing">BALVEER AI जवाब तैयार कर रहा है...</div>
+
+<div class="input-area">
+ <input id="message" placeholder="अपना सवाल लिखें..." autocomplete="off">
+ <button id="send">Send ➤</button>
+</div>
+
 </main>
 
-<footer>
- BALVEER AI • Personal AI Assistant
-</footer>
+<footer>BALVEER AI • Streaming Engine v4</footer>
 
 <script>
 const API =
@@ -125,9 +117,9 @@ try {
  messages = JSON.parse(
   localStorage.getItem("balveer_chat") || "[]"
  );
- if (!Array.isArray(messages)) messages = [];
+ if(!Array.isArray(messages)) messages=[];
 } catch {
- messages = [];
+ messages=[];
 }
 
 function saveMessages(){
@@ -139,148 +131,207 @@ function saveMessages(){
  } catch {}
 }
 
-function addMessage(text, type, save=true){
- const div = document.createElement("div");
- div.className = "message " + type;
- div.textContent = text;
+function addMessage(text,type,save=true){
+ const div=document.createElement("div");
+ div.className="message "+type;
+ div.textContent=text;
  chat.appendChild(div);
- chat.scrollTop = chat.scrollHeight;
+ chat.scrollTop=chat.scrollHeight;
 
  if(save){
   messages.push({text,type});
-  messages = messages.slice(-100);
+  messages=messages.slice(-100);
   saveMessages();
  }
+ return div;
 }
 
 function restoreChat(){
- messages.forEach(item => {
-  addMessage(item.text,item.type,false);
- });
+ if(messages.length){
+  chat.replaceChildren();
+  messages.forEach(m=>addMessage(m.text,m.type,false));
+ }
 }
 
 restoreChat();
 
 async function checkConnection(){
- try {
-  const res = await fetch(API);
-  const data = await res.json();
+ try{
+  const r=await fetch(API);
+  const d=await r.json();
 
-  if(data.success){
-   status.textContent = "● AI ONLINE";
-   status.style.color = "#48e49b";
+  if(d.success){
+   status.textContent="● AI ONLINE";
+   status.style.color="#48e49b";
   }else{
-   status.textContent = "● CONNECTION ERROR";
+   status.textContent="● ERROR";
   }
- } catch {
-  status.textContent = "● OFFLINE";
+ }catch{
+  status.textContent="● OFFLINE";
  }
 }
 
+function getStreamText(data){
+ if(typeof data==="string") return data;
+
+ return (
+  data?.response ??
+  data?.choices?.[0]?.delta?.content ??
+  data?.choices?.[0]?.message?.content ??
+  data?.delta?.content ??
+  ""
+ );
+}
+
 async function sendMessage(){
- const question = input.value.trim();
+ const question=input.value.trim();
 
  if(!question || busy) return;
 
- busy = true;
- send.disabled = true;
+ busy=true;
+ send.disabled=true;
 
  addMessage(question,"user");
- input.value = "";
- typing.style.display = "block";
+ input.value="";
+ typing.style.display="block";
 
- try {
-  const controller = new AbortController();
-  const timeout = setTimeout(
-   () => controller.abort(),45000
-  );
+ let answer="";
+ let aiBubble=null;
 
-  let response;
+ try{
+  const response=await fetch(API,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:question})
+  });
 
-  try {
-   response = await fetch(API,{
-    method:"POST",
-    headers:{
-     "Content-Type":"application/json"
-    },
-    body:JSON.stringify({
-     message:question
-    }),
-    signal:controller.signal
-   });
-  } finally {
-   clearTimeout(timeout);
-  }
-
-  const data = await response.json();
-
-  if(!response.ok || !data.success){
+  if(!response.ok){
+   let errorData={};
+   try{errorData=await response.json()}catch{}
    throw new Error(
-    data.error || "AI से जवाब नहीं मिला।"
+    errorData.details ||
+    errorData.error ||
+    "Server error: "+response.status
    );
   }
 
-  const answer = data.reply || data.answer;
-
-  if(!answer){
-   throw new Error("खाली जवाब मिला।");
+  if(!response.body){
+   throw new Error("Streaming response unavailable");
   }
 
-  addMessage(answer,"ai");
-  status.textContent = "● AI ONLINE";
-  status.style.color = "#48e49b";
+  aiBubble=addMessage("","ai",false);
 
- } catch(error){
+  const reader=response.body.getReader();
+  const decoder=new TextDecoder();
+  let buffer="";
+
+  while(true){
+   const {value,done}=await reader.read();
+
+   if(done) break;
+
+   buffer+=decoder.decode(value,{stream:true});
+
+   const lines=buffer.split("\n");
+   buffer=lines.pop() || "";
+
+   for(const line of lines){
+    const trimmed=line.trim();
+
+    if(!trimmed.startsWith("data:")) continue;
+
+    const raw=trimmed.slice(5).trim();
+
+    if(!raw || raw==="[DONE]") continue;
+
+    try{
+     const data=JSON.parse(raw);
+     const piece=getStreamText(data);
+
+     if(piece){
+      answer+=piece;
+      aiBubble.textContent=answer;
+      chat.scrollTop=chat.scrollHeight;
+     }
+    }catch{
+     // Ignore incomplete or non-JSON SSE events.
+    }
+   }
+  }
+
+  buffer+=decoder.decode();
+
+  for(const line of buffer.split("\n")){
+   const trimmed=line.trim();
+   if(!trimmed.startsWith("data:")) continue;
+
+   const raw=trimmed.slice(5).trim();
+   if(!raw || raw==="[DONE]") continue;
+
+   try{
+    const piece=getStreamText(JSON.parse(raw));
+    if(piece){
+     answer+=piece;
+     aiBubble.textContent=answer;
+    }
+   }catch{}
+  }
+
+  if(!answer.trim()){
+   throw new Error("AI ने कोई जवाब नहीं भेजा।");
+  }
+
+  messages.push({text:answer,type:"ai"});
+  messages=messages.slice(-100);
+  saveMessages();
+
+  status.textContent="● AI ONLINE";
+  status.style.color="#48e49b";
+
+ }catch(error){
+
+  if(aiBubble) aiBubble.remove();
+
   addMessage(
-   error.name === "AbortError"
-    ? "जवाब आने में अधिक समय लग रहा है। दोबारा कोशिश करें।"
-    : "कनेक्शन में समस्या: " + error.message,
+   "समस्या: "+error.message,
    "ai"
   );
-  status.textContent = "● CHECK CONNECTION";
-  status.style.color = "#ffc857";
 
- } finally {
-  typing.style.display = "none";
-  busy = false;
-  send.disabled = false;
+  status.textContent="● CHECK CONNECTION";
+  status.style.color="#ffc857";
+
+ }finally{
+  typing.style.display="none";
+  busy=false;
+  send.disabled=false;
   input.focus();
  }
 }
 
 send.addEventListener("click",sendMessage);
 
-input.addEventListener("keydown",event=>{
- if(event.key === "Enter"){
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter" && !e.shiftKey){
+  e.preventDefault();
   sendMessage();
  }
 });
 
-document.getElementById("newChat")
-.addEventListener("click",()=>{
- if(busy) return;
- messages = [];
+document.getElementById("newChat").onclick=()=>{
+ if(busy)return;
+ messages=[];
  saveMessages();
  chat.replaceChildren();
- addMessage(
-  "नमस्ते! नया चैट शुरू करें।",
-  "ai",
-  false
- );
-});
+ addMessage("नमस्ते! नया चैट शुरू करें।","ai",false);
+};
 
-document.getElementById("clearChat")
-.addEventListener("click",()=>{
- if(busy) return;
- messages = [];
+document.getElementById("clearChat").onclick=()=>{
+ if(busy)return;
+ messages=[];
  saveMessages();
  chat.replaceChildren();
- addMessage(
-  "Chat साफ हो गई है। नया सवाल पूछिए।",
-  "ai",
-  false
- );
-});
+ addMessage("Chat साफ हो गई है।","ai",false);
+};
 
 checkConnection();
 </script>
