@@ -2,386 +2,619 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BALVEER AI JARVIS</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BALVEER AI JARVIS</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<style>
+*{box-sizing:border-box}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #07111f;
-      color: #eaf7ff;
-      font-family: Arial, sans-serif;
-      display: flex;
-      justify-content: center;
-      padding: 20px;
-    }
+body{
+  margin:0;
+  min-height:100vh;
+  background:#07111f;
+  color:#eaf7ff;
+  font-family:Arial,sans-serif;
+  display:flex;
+  justify-content:center;
+  padding:20px;
+}
 
-    .app {
-      width: 100%;
-      max-width: 850px;
-      background: #0c1b2c;
-      border: 1px solid #16466a;
-      border-radius: 18px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      min-height: 85vh;
-      box-shadow: 0 0 30px #00bfff18;
-    }
+.app{
+  width:100%;
+  max-width:950px;
+  background:#0c1b2c;
+  border:1px solid #16466a;
+  border-radius:18px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  min-height:85vh;
+  box-shadow:0 0 30px #00bfff18;
+}
 
-    header {
-      padding: 20px;
-      background: #10263b;
-      border-bottom: 1px solid #16466a;
-    }
+header{
+  padding:20px;
+  background:#10263b;
+  border-bottom:1px solid #16466a;
+}
 
-    .brand {
-      color: #00d5ff;
-      font-size: 22px;
-      font-weight: bold;
-      letter-spacing: 2px;
-    }
+.brand{
+  color:#00d5ff;
+  font-size:23px;
+  font-weight:bold;
+  letter-spacing:2px;
+}
 
-    .subtitle {
-      color: #9db9cc;
-      margin-top: 7px;
-      font-size: 13px;
-    }
+.subtitle{
+  color:#9db9cc;
+  margin-top:7px;
+  font-size:13px;
+}
 
-    .status {
-      margin-top: 14px;
-      color: #a9c6d8;
-      font-size: 13px;
-    }
+.status{
+  margin-top:14px;
+  color:#a9c6d8;
+  font-size:13px;
+}
 
-    .status span {
-      color: #00e5a0;
-    }
+.status span{color:#00e5a0}
 
-    .toolbar {
-      display: flex;
-      gap: 10px;
-      padding: 12px 16px;
-      border-bottom: 1px solid #16466a;
-    }
+.toolbar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:12px 16px;
+  border-bottom:1px solid #16466a;
+}
 
-    button {
-      cursor: pointer;
-      border: 1px solid #1675a5;
-      background: #123653;
-      color: white;
-      padding: 10px 14px;
-      border-radius: 9px;
-      font-size: 14px;
-    }
+button{
+  cursor:pointer;
+  border:1px solid #1675a5;
+  background:#123653;
+  color:white;
+  padding:10px 14px;
+  border-radius:9px;
+  font-size:14px;
+}
 
-    button:hover {
-      background: #185078;
-    }
+button:hover{background:#185078}
 
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
 
-    #chat {
-      flex: 1;
-      padding: 18px;
-      overflow-y: auto;
-      min-height: 300px;
-    }
+#historyPanel{
+  display:none;
+  padding:14px 16px;
+  background:#091827;
+  border-bottom:1px solid #16466a;
+}
 
-    .message {
-      max-width: 85%;
-      padding: 13px 15px;
-      border-radius: 13px;
-      margin-bottom: 14px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
+#historyPanel.show{display:block}
 
-    .user {
-      margin-left: auto;
-      background: #12466a;
-      border: 1px solid #1675a5;
-    }
+.history-title{
+  color:#00d5ff;
+  font-weight:bold;
+  margin-bottom:10px;
+}
 
-    .ai {
-      margin-right: auto;
-      background: #142a3e;
-      border: 1px solid #24516e;
-    }
+.history-item{
+  display:block;
+  width:100%;
+  text-align:left;
+  margin:7px 0;
+  background:#10263b;
+  border-color:#24516e;
+  overflow-wrap:anywhere;
+}
 
-    .error {
-      color: #ffb4b4;
-      border-color: #8c3c3c;
-    }
+.history-item.active{
+  border-color:#00d5ff;
+  background:#16415b;
+}
 
-    .input-area {
-      padding: 15px;
-      display: flex;
-      gap: 10px;
-      border-top: 1px solid #16466a;
-      background: #10263b;
-    }
+#chat{
+  flex:1;
+  padding:18px;
+  overflow-y:auto;
+  min-height:300px;
+}
 
-    #messageInput {
-      flex: 1;
-      min-width: 0;
-      padding: 14px;
-      border-radius: 10px;
-      border: 1px solid #286184;
-      background: #071827;
-      color: white;
-      font-size: 16px;
-      outline: none;
-    }
+.message{
+  max-width:85%;
+  padding:13px 15px;
+  border-radius:13px;
+  margin-bottom:14px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
 
-    #messageInput:focus {
-      border-color: #00d5ff;
-    }
+.user{
+  margin-left:auto;
+  background:#12466a;
+  border:1px solid #1675a5;
+}
 
-    #sendButton {
-      background: #007fa8;
-      border: none;
-      font-weight: bold;
-    }
+.ai{
+  margin-right:auto;
+  background:#142a3e;
+  border:1px solid #24516e;
+}
 
-    footer {
-      text-align: center;
-      padding: 12px;
-      color: #7795aa;
-      font-size: 12px;
-    }
+.error{
+  color:#ffb4b4;
+  border-color:#8c3c3c;
+}
 
-    @media (max-width: 600px) {
-      body {
-        padding: 0;
-      }
+.notice{
+  color:#ffd68a;
+  font-size:12px;
+  margin-top:-5px;
+  margin-bottom:12px;
+}
 
-      .app {
-        min-height: 100vh;
-        border-radius: 0;
-      }
+.input-area{
+  padding:15px;
+  display:flex;
+  gap:10px;
+  border-top:1px solid #16466a;
+  background:#10263b;
+}
 
-      .message {
-        max-width: 94%;
-      }
+#messageInput{
+  flex:1;
+  min-width:0;
+  padding:14px;
+  border-radius:10px;
+  border:1px solid #286184;
+  background:#071827;
+  color:white;
+  font-size:16px;
+  outline:none;
+}
 
-      .input-area {
-        padding: 10px;
-      }
-    }
-  </style>
+#messageInput:focus{border-color:#00d5ff}
+
+#sendButton{
+  background:#007fa8;
+  border:none;
+  font-weight:bold;
+}
+
+footer{
+  text-align:center;
+  padding:12px;
+  color:#7795aa;
+  font-size:12px;
+}
+
+@media(max-width:600px){
+  body{padding:0}
+  .app{min-height:100vh;border-radius:0}
+  .message{max-width:94%}
+  .input-area{padding:10px}
+}
+</style>
 </head>
 
 <body>
 
-  <main class="app">
+<main class="app">
 
-    <header>
-      <div class="brand">⚡ BALVEER AI</div>
-      <div class="subtitle">BALVEER AI JARVIS — Your Personal Smart AI Assistant</div>
-      <div class="status" id="connectionStatus">
-        ● CHECKING CONNECTION...
-      </div>
-    </header>
+<header>
+  <div class="brand">⚡ BALVEER AI</div>
+  <div class="subtitle">
+    BALVEER AI JARVIS — Your Personal Smart AI Assistant
+  </div>
+  <div class="status" id="connectionStatus">
+    ● CHECKING CONNECTION...
+  </div>
+</header>
 
-    <div class="toolbar">
-      <button id="newChatButton" type="button">＋ New Chat</button>
-      <button id="clearChatButton" type="button">Clear Chat</button>
-    </div>
+<div class="toolbar">
+  <button id="newChatButton" type="button">＋ New Chat</button>
+  <button id="historyButton" type="button">◷ Chat History</button>
+  <button id="clearChatButton" type="button">Clear Screen</button>
+</div>
 
-    <section id="chat" aria-live="polite"></section>
+<section id="historyPanel">
+  <div class="history-title">◷ आपकी पुरानी बातचीत</div>
+  <div id="historyList"></div>
+</section>
 
-    <form class="input-area" id="chatForm">
-      <input
-        id="messageInput"
-        type="text"
-        placeholder="BALVEER AI से कुछ पूछें..."
-        autocomplete="off"
-        required
-      >
-      <button id="sendButton" type="submit">Send ➤</button>
-    </form>
+<section id="chat" aria-live="polite"></section>
 
-    <footer>BALVEER AI • Stable JSON Assistant v6</footer>
+<form class="input-area" id="chatForm">
+  <input
+    id="messageInput"
+    type="text"
+    placeholder="BALVEER AI से कुछ पूछें..."
+    autocomplete="off"
+    required
+  >
+  <button id="sendButton" type="submit">Send ➤</button>
+</form>
 
-  </main>
+<footer>
+  BALVEER AI • STABLE-10 • CHAT HISTORY EDITION
+</footer>
 
-  <script>
-    "use strict";
+</main>
 
-    const API_URL =
-      "https://balveer-ai.balveersamerwal123-458.workers.dev/";
+<script>
+"use strict";
 
-    const chat = document.getElementById("chat");
-    const input = document.getElementById("messageInput");
-    const form = document.getElementById("chatForm");
-    const sendButton = document.getElementById("sendButton");
-    const statusText = document.getElementById("connectionStatus");
+const API_URL =
+"https://balveer-ai.balveersamerwal123-458.workers.dev/";
 
-    const STORAGE_KEY = "balveer_chat_v6";
+const SESSIONS_KEY = "balveer_sessions_v10";
 
-    let isSending = false;
+const chat = document.getElementById("chat");
+const input = document.getElementById("messageInput");
+const form = document.getElementById("chatForm");
+const sendButton = document.getElementById("sendButton");
+const statusText = document.getElementById("connectionStatus");
+const historyPanel = document.getElementById("historyPanel");
+const historyList = document.getElementById("historyList");
 
-    function addMessage(text, type) {
-      const message = document.createElement("div");
-      message.className = "message " + type;
-      message.textContent = text;
-      chat.appendChild(message);
-      chat.scrollTop = chat.scrollHeight;
-      return message;
-    }
+let isSending = false;
+let currentSessionId = null;
+let sessions = [];
 
-    function saveChat() {
-      try {
-        localStorage.setItem(STORAGE_KEY, chat.innerHTML);
-      } catch (error) {
-        console.error("Chat save error:", error);
+function createSessionId(){
+  if(window.crypto && crypto.randomUUID){
+    return crypto.randomUUID();
+  }
+
+  return "session-" +
+    Date.now() + "-" +
+    Math.random().toString(36).slice(2);
+}
+
+function saveSessions(){
+  try{
+    localStorage.setItem(
+      SESSIONS_KEY,
+      JSON.stringify(sessions)
+    );
+  }catch(error){
+    console.error("Session save error:",error);
+  }
+}
+
+function loadSessions(){
+  try{
+    const saved = localStorage.getItem(SESSIONS_KEY);
+
+    if(saved){
+      const parsed = JSON.parse(saved);
+
+      if(Array.isArray(parsed)){
+        sessions = parsed.filter(item =>
+          item &&
+          typeof item.id === "string" &&
+          typeof item.title === "string"
+        );
       }
     }
+  }catch(error){
+    console.error("Session load error:",error);
+  }
 
-    function loadChat() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+  // Existing D1 default session
+  if(!sessions.some(item => item.id === "default")){
+    sessions.unshift({
+      id:"default",
+      title:"पुरानी चैट (Default)",
+      updatedAt:Date.now()
+    });
+  }
 
-        if (saved) {
-          chat.innerHTML = saved;
-          chat.scrollTop = chat.scrollHeight;
-        } else {
-          addMessage(
-            "नमस्ते! मैं BALVEER AI हूँ। बताइए, मैं आपकी क्या मदद करूँ?",
-            "ai"
-          );
-        }
-      } catch (error) {
-        addMessage("नमस्ते! मैं BALVEER AI हूँ।", "ai");
-      }
+  saveSessions();
+}
+
+function addMessage(text,type){
+  const message = document.createElement("div");
+
+  message.className = "message " + type;
+  message.textContent = String(text);
+
+  chat.appendChild(message);
+  chat.scrollTop = chat.scrollHeight;
+
+  return message;
+}
+
+function showGreeting(text){
+  chat.innerHTML = "";
+
+  addMessage(
+    text || "नमस्ते! मैं BALVEER AI हूँ। बताइए, मैं आपकी क्या मदद करूँ?",
+    "ai"
+  );
+}
+
+function updateSessionTitle(message){
+  const session = sessions.find(
+    item => item.id === currentSessionId
+  );
+
+  if(session && session.title === "नई चैट"){
+    session.title = message.slice(0,45);
+  }
+
+  if(session){
+    session.updatedAt = Date.now();
+  }
+
+  saveSessions();
+}
+
+async function checkConnection(){
+  try{
+    const response = await fetch(API_URL);
+    const data = await response.json();
+
+    if(response.ok && data.success){
+      statusText.innerHTML =
+        "● <span>CONNECTED — ONLINE</span>";
+    }else{
+      statusText.textContent = "● CONNECTION ERROR";
+    }
+  }catch(error){
+    statusText.textContent = "● CONNECTION FAILED";
+  }
+}
+
+async function loadSession(sessionId){
+  if(isSending) return;
+
+  currentSessionId = sessionId;
+  chat.innerHTML = "";
+
+  addMessage("पुरानी बातचीत लोड हो रही है...", "ai");
+
+  try{
+    const url =
+      API_URL +
+      "?action=history&session_id=" +
+      encodeURIComponent(sessionId) +
+      "&limit=100";
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if(!response.ok || !data.success){
+      throw new Error(
+        data.error || "History load नहीं हुई।"
+      );
     }
 
-    async function checkConnection() {
-      try {
-        const response = await fetch(API_URL, {
-          method: "GET"
-        });
+    chat.innerHTML = "";
 
-        const data = await response.json();
+    const history = Array.isArray(data.history)
+      ? data.history.slice().reverse()
+      : [];
 
-        if (response.ok && data.success) {
-          statusText.innerHTML = "● <span>CONNECTED — ONLINE</span>";
-        } else {
-          statusText.textContent = "● CONNECTION ERROR";
-        }
-      } catch (error) {
-        statusText.textContent = "● CONNECTION FAILED";
-      }
+    if(history.length === 0){
+      showGreeting(
+        "यह नई बातचीत है। अपना सवाल पूछिए।"
+      );
+    }else{
+      history.forEach(item => {
+        addMessage(item.user_message,"user");
+        addMessage(item.ai_reply,"ai");
+      });
     }
 
-    async function sendMessage(message) {
-      if (isSending) return;
+    renderHistory();
 
-      isSending = true;
-      sendButton.disabled = true;
-      input.disabled = true;
-      sendButton.textContent = "WAIT...";
+  }catch(error){
+    chat.innerHTML = "";
 
-      addMessage(message, "user");
-      saveChat();
+    addMessage(
+      "History लोड करने में समस्या: " + error.message,
+      "ai error"
+    );
+  }
+}
 
-      const loadingMessage = addMessage("BALVEER AI जवाब तैयार कर रहा है...", "ai");
+function renderHistory(){
+  historyList.innerHTML = "";
 
-      try {
-        const response = await fetch(API_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            message: message
-          })
-        });
+  if(sessions.length === 0){
+    const empty = document.createElement("div");
+    empty.textContent = "अभी कोई चैट उपलब्ध नहीं है।";
+    historyList.appendChild(empty);
+    return;
+  }
 
-        const data = await response.json();
+  const sorted = sessions.slice().sort(
+    (a,b) => b.updatedAt - a.updatedAt
+  );
 
-        if (!response.ok || !data.success) {
-          throw new Error(
-            data.error || "AI से जवाब प्राप्त नहीं हुआ।"
-          );
-        }
+  sorted.forEach(session => {
+    const button = document.createElement("button");
 
-        const reply = data.reply || data.answer || "";
+    button.type = "button";
+    button.className = "history-item";
 
-        if (!String(reply).trim()) {
-          throw new Error("AI ने खाली जवाब भेजा।");
-        }
-
-        loadingMessage.textContent = reply;
-        loadingMessage.className = "message ai";
-
-        statusText.innerHTML = "● <span>CONNECTED — ONLINE</span>";
-
-        saveChat();
-
-      } catch (error) {
-        loadingMessage.textContent =
-          "समस्या: " + (error.message || "कनेक्शन में समस्या आई।");
-
-        loadingMessage.className = "message ai error";
-
-        saveChat();
-      } finally {
-        isSending = false;
-        sendButton.disabled = false;
-        input.disabled = false;
-        sendButton.textContent = "Send ➤";
-        input.focus();
-      }
+    if(session.id === currentSessionId){
+      button.classList.add("active");
     }
 
-    form.addEventListener("submit", function(event) {
-      event.preventDefault();
+    button.textContent = session.title;
 
-      const message = input.value.trim();
-
-      if (!message || isSending) return;
-
-      input.value = "";
-      sendMessage(message);
+    button.addEventListener("click",function(){
+      loadSession(session.id);
     });
 
-    document.getElementById("newChatButton")
-      .addEventListener("click", function() {
-        chat.innerHTML = "";
+    historyList.appendChild(button);
+  });
+}
 
-        addMessage(
-          "नमस्ते! मैं BALVEER AI हूँ। नया चैट शुरू हो गया है।",
-          "ai"
-        );
+function newChat(){
+  if(isSending) return;
 
-        saveChat();
-        input.focus();
-      });
+  currentSessionId = createSessionId();
 
-    document.getElementById("clearChatButton")
-      .addEventListener("click", function() {
-        chat.innerHTML = "";
-        localStorage.removeItem(STORAGE_KEY);
+  sessions.push({
+    id:currentSessionId,
+    title:"नई चैट",
+    updatedAt:Date.now()
+  });
 
-        addMessage("चैट साफ हो गई है। नया सवाल पूछिए।", "ai");
-        saveChat();
-      });
+  saveSessions();
 
-    loadChat();
-    checkConnection();
-  </script>
+  showGreeting(
+    "नमस्ते! मैं BALVEER AI हूँ। नई चैट शुरू हो गई है।"
+  );
+
+  renderHistory();
+
+  historyPanel.classList.remove("show");
+  input.focus();
+}
+
+async function sendMessage(message){
+  if(isSending || !currentSessionId) return;
+
+  isSending = true;
+
+  sendButton.disabled = true;
+  input.disabled = true;
+  sendButton.textContent = "WAIT...";
+
+  addMessage(message,"user");
+
+  const loadingMessage = addMessage(
+    "BALVEER AI जवाब तैयार कर रहा है...",
+    "ai"
+  );
+
+  updateSessionTitle(message);
+  renderHistory();
+
+  try{
+    const response = await fetch(API_URL,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        message:message,
+        session_id:currentSessionId
+      })
+    });
+
+    const data = await response.json();
+
+    if(!response.ok || !data.success){
+      throw new Error(
+        data.error || "AI से जवाब प्राप्त नहीं हुआ।"
+      );
+    }
+
+    const reply = data.reply || data.answer || "";
+
+    if(!String(reply).trim()){
+      throw new Error("AI ने खाली जवाब भेजा।");
+    }
+
+    loadingMessage.textContent = reply;
+    loadingMessage.className = "message ai";
+
+    if(data.history_saved === true){
+      statusText.innerHTML =
+        "● <span>ONLINE — CHAT SAVED</span>";
+    }else{
+      const warning = document.createElement("div");
+      warning.className = "notice";
+      warning.textContent =
+        "ध्यान दें: यह बातचीत D1 Database में सेव नहीं हुई। " +
+        (data.database_error || "");
+
+      chat.appendChild(warning);
+
+      statusText.textContent =
+        "● ONLINE — DATABASE SAVE ERROR";
+    }
+
+    saveSessions();
+    renderHistory();
+
+  }catch(error){
+    loadingMessage.textContent =
+      "समस्या: " + (error.message || "कनेक्शन में समस्या आई।");
+
+    loadingMessage.className = "message ai error";
+
+  }finally{
+    isSending = false;
+    sendButton.disabled = false;
+    input.disabled = false;
+    sendButton.textContent = "Send ➤";
+    input.focus();
+    chat.scrollTop = chat.scrollHeight;
+  }
+}
+
+form.addEventListener("submit",function(event){
+  event.preventDefault();
+
+  const message = input.value.trim();
+
+  if(!message || isSending) return;
+
+  input.value = "";
+  sendMessage(message);
+});
+
+document.getElementById("newChatButton")
+.addEventListener("click",newChat);
+
+document.getElementById("historyButton")
+.addEventListener("click",function(){
+  historyPanel.classList.toggle("show");
+  renderHistory();
+});
+
+document.getElementById("clearChatButton")
+.addEventListener("click",function(){
+  if(isSending) return;
+
+  if(!confirm(
+    "क्या आप वर्तमान स्क्रीन साफ करना चाहते हैं? " +
+    "Database में सेव पुरानी बातचीत सुरक्षित रहेगी।"
+  )){
+    return;
+  }
+
+  showGreeting("स्क्रीन साफ हो गई है। नया सवाल पूछिए।");
+});
+
+async function startApp(){
+  loadSessions();
+
+  const lastSession = sessions
+    .slice()
+    .sort((a,b) => b.updatedAt - a.updatedAt)[0];
+
+  currentSessionId = lastSession.id;
+
+  renderHistory();
+
+  await checkConnection();
+
+  await loadSession(currentSessionId);
+}
+
+startApp();
+
+</script>
 
 </body>
 </html>
