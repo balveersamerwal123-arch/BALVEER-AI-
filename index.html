@@ -60,14 +60,6 @@ header{
 
 .status span{color:#00e5a0}
 
-.toolbar{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  padding:12px 16px;
-  border-bottom:1px solid #16466a;
-}
-
 button{
   cursor:pointer;
   border:1px solid #1675a5;
@@ -83,6 +75,79 @@ button:hover{background:#185078}
 button:disabled{
   opacity:.5;
   cursor:not-allowed;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  border-radius:10px;
+  border:1px solid #286184;
+  background:#071827;
+  color:white;
+  font-size:16px;
+  outline:none;
+}
+
+input:focus{border-color:#00d5ff}
+
+#loginScreen{
+  width:100%;
+  max-width:420px;
+  margin:auto;
+  padding:28px 22px;
+}
+
+.login-title{
+  color:#00d5ff;
+  font-size:22px;
+  font-weight:bold;
+  text-align:center;
+  margin-bottom:10px;
+}
+
+.login-description{
+  color:#9db9cc;
+  text-align:center;
+  line-height:1.6;
+  font-size:14px;
+  margin-bottom:24px;
+}
+
+#loginForm{
+  display:flex;
+  flex-direction:column;
+  gap:13px;
+}
+
+#loginButton{
+  background:#007fa8;
+  border:none;
+  font-weight:bold;
+  padding:13px;
+}
+
+#loginMessage{
+  color:#ffb4b4;
+  font-size:13px;
+  line-height:1.5;
+  min-height:18px;
+  text-align:center;
+}
+
+#dashboard{display:none}
+
+.toolbar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:12px 16px;
+  border-bottom:1px solid #16466a;
+}
+
+#logoutButton{
+  margin-left:auto;
+  border-color:#8c3c3c;
+  background:#48252b;
 }
 
 #historyPanel{
@@ -167,16 +232,7 @@ button:disabled{
 #messageInput{
   flex:1;
   min-width:0;
-  padding:14px;
-  border-radius:10px;
-  border:1px solid #286184;
-  background:#071827;
-  color:white;
-  font-size:16px;
-  outline:none;
 }
-
-#messageInput:focus{border-color:#00d5ff}
 
 #sendButton{
   background:#007fa8;
@@ -196,6 +252,7 @@ footer{
   .app{min-height:100vh;border-radius:0}
   .message{max-width:94%}
   .input-area{padding:10px}
+  #logoutButton{margin-left:0}
 }
 </style>
 </head>
@@ -214,32 +271,62 @@ footer{
   </div>
 </header>
 
-<div class="toolbar">
-  <button id="newChatButton" type="button">＋ New Chat</button>
-  <button id="historyButton" type="button">◷ Chat History</button>
-  <button id="clearChatButton" type="button">Clear Screen</button>
-</div>
+<section id="loginScreen">
+  <div class="login-title">🔐 BALVEER AI LOGIN</div>
 
-<section id="historyPanel">
-  <div class="history-title">◷ आपकी पुरानी बातचीत</div>
-  <div id="historyList"></div>
+  <div class="login-description">
+    आपका निजी AI Dashboard।<br>
+    आगे बढ़ने के लिए अपना Login Password डालें।
+  </div>
+
+  <form id="loginForm">
+    <input
+      id="passwordInput"
+      type="password"
+      placeholder="अपना Login Password डालें"
+      autocomplete="current-password"
+      required
+    >
+
+    <button id="loginButton" type="submit">
+      LOGIN ➜
+    </button>
+
+    <div id="loginMessage" aria-live="polite"></div>
+  </form>
 </section>
 
-<section id="chat" aria-live="polite"></section>
+<section id="dashboard">
 
-<form class="input-area" id="chatForm">
-  <input
-    id="messageInput"
-    type="text"
-    placeholder="BALVEER AI से कुछ पूछें..."
-    autocomplete="off"
-    required
-  >
-  <button id="sendButton" type="submit">Send ➤</button>
-</form>
+  <div class="toolbar">
+    <button id="newChatButton" type="button">＋ New Chat</button>
+    <button id="historyButton" type="button">◷ Chat History</button>
+    <button id="clearChatButton" type="button">Clear Screen</button>
+    <button id="logoutButton" type="button">Logout</button>
+  </div>
+
+  <section id="historyPanel">
+    <div class="history-title">◷ आपकी पुरानी बातचीत</div>
+    <div id="historyList"></div>
+  </section>
+
+  <section id="chat" aria-live="polite"></section>
+
+  <form class="input-area" id="chatForm">
+    <input
+      id="messageInput"
+      type="text"
+      placeholder="BALVEER AI से कुछ पूछें..."
+      autocomplete="off"
+      required
+    >
+    <button id="sendButton" type="submit">Send ➤</button>
+  </form>
+
+</section>
 
 <footer>
-  BALVEER AI • STABLE-10 • CHAT HISTORY EDITION
+  BALVEER AI • LOGIN SECURITY • CHAT HISTORY
 </footer>
 
 </main>
@@ -251,6 +338,14 @@ const API_URL =
 "https://balveer-ai.balveersamerwal123-458.workers.dev/";
 
 const SESSIONS_KEY = "balveer_sessions_v10";
+const TOKEN_KEY = "balveer_login_token";
+
+const loginScreen = document.getElementById("loginScreen");
+const dashboard = document.getElementById("dashboard");
+const loginForm = document.getElementById("loginForm");
+const passwordInput = document.getElementById("passwordInput");
+const loginButton = document.getElementById("loginButton");
+const loginMessage = document.getElementById("loginMessage");
 
 const chat = document.getElementById("chat");
 const input = document.getElementById("messageInput");
@@ -263,6 +358,50 @@ const historyList = document.getElementById("historyList");
 let isSending = false;
 let currentSessionId = null;
 let sessions = [];
+
+function getToken(){
+  try{
+    return sessionStorage.getItem(TOKEN_KEY) || "";
+  }catch(error){
+    return "";
+  }
+}
+
+function saveToken(token){
+  sessionStorage.setItem(TOKEN_KEY,token);
+}
+
+function removeToken(){
+  try{
+    sessionStorage.removeItem(TOKEN_KEY);
+  }catch(error){
+    console.error("Token clear error:",error);
+  }
+}
+
+function showLogin(message){
+  removeToken();
+
+  dashboard.style.display = "none";
+  loginScreen.style.display = "block";
+
+  loginMessage.textContent = message || "";
+  passwordInput.value = "";
+  passwordInput.focus();
+}
+
+function showDashboard(){
+  loginScreen.style.display = "none";
+  dashboard.style.display = "block";
+  loginMessage.textContent = "";
+}
+
+function authHeaders(){
+  return {
+    "Content-Type":"application/json",
+    "Authorization":"Bearer " + getToken()
+  };
+}
 
 function createSessionId(){
   if(window.crypto && crypto.randomUUID){
@@ -304,7 +443,6 @@ function loadSessions(){
     console.error("Session load error:",error);
   }
 
-  // Existing D1 default session
   if(!sessions.some(item => item.id === "default")){
     sessions.unshift({
       id:"default",
@@ -361,13 +499,81 @@ async function checkConnection(){
     if(response.ok && data.success){
       statusText.innerHTML =
         "● <span>CONNECTED — ONLINE</span>";
-    }else{
-      statusText.textContent = "● CONNECTION ERROR";
+      return true;
     }
+
+    statusText.textContent = "● CONNECTION ERROR";
+    return false;
+
   }catch(error){
     statusText.textContent = "● CONNECTION FAILED";
+    return false;
   }
 }
+
+async function login(password){
+  loginButton.disabled = true;
+  loginButton.textContent = "PLEASE WAIT...";
+  loginMessage.textContent = "Login जाँच हो रहा है...";
+
+  try{
+    const response = await fetch(API_URL,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        action:"login",
+        password:password
+      })
+    });
+
+    const data = await response.json();
+
+    if(!response.ok || !data.success || !data.token){
+      throw new Error(
+        data.error || "Login सफल नहीं हुआ।"
+      );
+    }
+
+    saveToken(data.token);
+    passwordInput.value = "";
+
+    showDashboard();
+    loadSessions();
+
+    const lastSession = sessions
+      .slice()
+      .sort((a,b) => b.updatedAt - a.updatedAt)[0];
+
+    currentSessionId = lastSession.id;
+
+    renderHistory();
+
+    await loadSession(currentSessionId);
+
+  }catch(error){
+    loginMessage.textContent =
+      error.message || "Login में समस्या आई।";
+
+  }finally{
+    loginButton.disabled = false;
+    loginButton.textContent = "LOGIN ➜";
+  }
+}
+
+loginForm.addEventListener("submit",function(event){
+  event.preventDefault();
+
+  const password = passwordInput.value;
+
+  if(!password.trim()){
+    loginMessage.textContent = "Password डालें।";
+    return;
+  }
+
+  login(password);
+});
 
 async function loadSession(sessionId){
   if(isSending) return;
@@ -375,7 +581,7 @@ async function loadSession(sessionId){
   currentSessionId = sessionId;
   chat.innerHTML = "";
 
-  addMessage("पुरानी बातचीत लोड हो रही है...", "ai");
+  addMessage("पुरानी बातचीत लोड हो रही है...","ai");
 
   try{
     const url =
@@ -384,8 +590,19 @@ async function loadSession(sessionId){
       encodeURIComponent(sessionId) +
       "&limit=100";
 
-    const response = await fetch(url);
+    const response = await fetch(url,{
+      method:"GET",
+      headers:{
+        "Authorization":"Bearer " + getToken()
+      }
+    });
+
     const data = await response.json();
+
+    if(response.status === 401){
+      showLogin("Session समाप्त हो गया है। दोबारा Login करें।");
+      return;
+    }
 
     if(!response.ok || !data.success){
       throw new Error(
@@ -400,9 +617,7 @@ async function loadSession(sessionId){
       : [];
 
     if(history.length === 0){
-      showGreeting(
-        "यह नई बातचीत है। अपना सवाल पूछिए।"
-      );
+      showGreeting("यह नई बातचीत है। अपना सवाल पूछिए।");
     }else{
       history.forEach(item => {
         addMessage(item.user_message,"user");
@@ -501,9 +716,7 @@ async function sendMessage(message){
   try{
     const response = await fetch(API_URL,{
       method:"POST",
-      headers:{
-        "Content-Type":"application/json"
-      },
+      headers:authHeaders(),
       body:JSON.stringify({
         message:message,
         session_id:currentSessionId
@@ -511,6 +724,11 @@ async function sendMessage(message){
     });
 
     const data = await response.json();
+
+    if(response.status === 401){
+      showLogin("Session समाप्त हो गया है। दोबारा Login करें।");
+      return;
+    }
 
     if(!response.ok || !data.success){
       throw new Error(
@@ -596,7 +814,30 @@ document.getElementById("clearChatButton")
   showGreeting("स्क्रीन साफ हो गई है। नया सवाल पूछिए।");
 });
 
+document.getElementById("logoutButton")
+.addEventListener("click",function(){
+  if(isSending){
+    alert("पहले चल रही चैट पूरी होने दें।");
+    return;
+  }
+
+  removeToken();
+  historyPanel.classList.remove("show");
+  chat.innerHTML = "";
+  showLogin("आप Logout हो गए हैं।");
+});
+
 async function startApp(){
+  await checkConnection();
+
+  const token = getToken();
+
+  if(!token){
+    showLogin("");
+    return;
+  }
+
+  showDashboard();
   loadSessions();
 
   const lastSession = sessions
@@ -606,8 +847,6 @@ async function startApp(){
   currentSessionId = lastSession.id;
 
   renderHistory();
-
-  await checkConnection();
 
   await loadSession(currentSessionId);
 }
