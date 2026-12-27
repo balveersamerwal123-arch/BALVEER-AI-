@@ -8,245 +8,81 @@
 
 <style>
 *{box-sizing:border-box}
-
 body{
-  margin:0;
-  min-height:100vh;
-  background:#07111f;
-  color:#eaf7ff;
-  font-family:Arial,sans-serif;
-  display:flex;
-  justify-content:center;
-  padding:20px;
+  margin:0;min-height:100vh;background:#07111f;color:#eaf7ff;
+  font-family:Arial,sans-serif;display:flex;justify-content:center;padding:20px
 }
-
 .app{
-  width:100%;
-  max-width:950px;
-  background:#0c1b2c;
-  border:1px solid #16466a;
-  border-radius:18px;
-  overflow:hidden;
-  display:flex;
-  flex-direction:column;
-  min-height:85vh;
-  box-shadow:0 0 30px #00bfff18;
+  width:100%;max-width:950px;background:#0c1b2c;border:1px solid #16466a;
+  border-radius:18px;overflow:hidden;display:flex;flex-direction:column;
+  min-height:85vh;box-shadow:0 0 30px #00bfff18
 }
-
-header{
-  padding:20px;
-  background:#10263b;
-  border-bottom:1px solid #16466a;
-}
-
-.brand{
-  color:#00d5ff;
-  font-size:23px;
-  font-weight:bold;
-  letter-spacing:2px;
-}
-
-.subtitle{
-  color:#9db9cc;
-  margin-top:7px;
-  font-size:13px;
-}
-
-.status{
-  margin-top:14px;
-  color:#a9c6d8;
-  font-size:13px;
-}
-
+header{padding:20px;background:#10263b;border-bottom:1px solid #16466a}
+.brand{color:#00d5ff;font-size:23px;font-weight:bold;letter-spacing:2px}
+.subtitle{color:#9db9cc;margin-top:7px;font-size:13px}
+.status{margin-top:14px;color:#a9c6d8;font-size:13px}
 .status span{color:#00e5a0}
-
 button{
-  cursor:pointer;
-  border:1px solid #1675a5;
-  background:#123653;
-  color:white;
-  padding:10px 14px;
-  border-radius:9px;
-  font-size:14px;
+  cursor:pointer;border:1px solid #1675a5;background:#123653;color:white;
+  padding:10px 14px;border-radius:9px;font-size:14px
 }
-
 button:hover{background:#185078}
-
-button:disabled{
-  opacity:.5;
-  cursor:not-allowed;
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select{
+  width:100%;padding:12px;border-radius:10px;border:1px solid #286184;
+  background:#071827;color:white;font-size:15px;outline:none
 }
-
-input{
-  width:100%;
-  padding:14px;
-  border-radius:10px;
-  border:1px solid #286184;
-  background:#071827;
-  color:white;
-  font-size:16px;
-  outline:none;
-}
-
-input:focus{border-color:#00d5ff}
-
-#loginScreen{
-  width:100%;
-  max-width:420px;
-  margin:auto;
-  padding:28px 22px;
-}
-
-.login-title{
-  color:#00d5ff;
-  font-size:22px;
-  font-weight:bold;
-  text-align:center;
-  margin-bottom:10px;
-}
-
-.login-description{
-  color:#9db9cc;
-  text-align:center;
-  line-height:1.6;
-  font-size:14px;
-  margin-bottom:24px;
-}
-
-#loginForm{
-  display:flex;
-  flex-direction:column;
-  gap:13px;
-}
-
-#loginButton{
-  background:#007fa8;
-  border:none;
-  font-weight:bold;
-  padding:13px;
-}
-
-#loginMessage{
-  color:#ffb4b4;
-  font-size:13px;
-  line-height:1.5;
-  min-height:18px;
-  text-align:center;
-}
-
+input:focus,select:focus{border-color:#00d5ff}
+#loginScreen{width:100%;max-width:420px;margin:auto;padding:28px 22px}
+.login-title{color:#00d5ff;font-size:22px;font-weight:bold;text-align:center;margin-bottom:10px}
+.login-description{color:#9db9cc;text-align:center;line-height:1.6;font-size:14px;margin-bottom:24px}
+#loginForm{display:flex;flex-direction:column;gap:13px}
+#loginButton{background:#007fa8;border:none;font-weight:bold;padding:13px}
+#loginMessage{color:#ffb4b4;font-size:13px;line-height:1.5;min-height:18px;text-align:center}
 #dashboard{display:none}
-
 .toolbar{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  padding:12px 16px;
-  border-bottom:1px solid #16466a;
+  display:flex;gap:10px;flex-wrap:wrap;padding:12px 16px;
+  border-bottom:1px solid #16466a
 }
-
-#logoutButton{
-  margin-left:auto;
-  border-color:#8c3c3c;
-  background:#48252b;
+#logoutButton{margin-left:auto;border-color:#8c3c3c;background:#48252b}
+#historyPanel,#memoryPanel{
+  display:none;padding:14px 16px;background:#091827;
+  border-bottom:1px solid #16466a
 }
-
-#historyPanel{
-  display:none;
-  padding:14px 16px;
-  background:#091827;
-  border-bottom:1px solid #16466a;
-}
-
-#historyPanel.show{display:block}
-
-.history-title{
-  color:#00d5ff;
-  font-weight:bold;
-  margin-bottom:10px;
-}
-
+#historyPanel.show,#memoryPanel.show{display:block}
+.history-title,.memory-title{color:#00d5ff;font-weight:bold;margin-bottom:12px}
 .history-item{
-  display:block;
-  width:100%;
-  text-align:left;
-  margin:7px 0;
-  background:#10263b;
-  border-color:#24516e;
-  overflow-wrap:anywhere;
+  display:block;width:100%;text-align:left;margin:7px 0;background:#10263b;
+  border-color:#24516e;overflow-wrap:anywhere
 }
-
-.history-item.active{
-  border-color:#00d5ff;
-  background:#16415b;
+.history-item.active{border-color:#00d5ff;background:#16415b}
+.memory-card{
+  background:#10263b;border:1px solid #24516e;border-radius:11px;
+  padding:13px;margin:10px 0
 }
-
-#chat{
-  flex:1;
-  padding:18px;
-  overflow-y:auto;
-  min-height:300px;
-}
-
+.memory-key{color:#00d5ff;font-weight:bold;margin-bottom:8px;overflow-wrap:anywhere}
+.memory-meta{color:#9db9cc;font-size:12px;margin:7px 0}
+.memory-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.memory-actions button{flex:1;min-width:90px}
+.memory-save{background:#006b57;border-color:#00a982}
+.memory-delete{background:#48252b;border-color:#8c3c3c}
+.memory-empty,.memory-message{color:#9db9cc;font-size:13px;line-height:1.6}
+#chat{flex:1;padding:18px;overflow-y:auto;min-height:300px}
 .message{
-  max-width:85%;
-  padding:13px 15px;
-  border-radius:13px;
-  margin-bottom:14px;
-  line-height:1.6;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
+  max-width:85%;padding:13px 15px;border-radius:13px;margin-bottom:14px;
+  line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere
 }
-
-.user{
-  margin-left:auto;
-  background:#12466a;
-  border:1px solid #1675a5;
-}
-
-.ai{
-  margin-right:auto;
-  background:#142a3e;
-  border:1px solid #24516e;
-}
-
-.error{
-  color:#ffb4b4;
-  border-color:#8c3c3c;
-}
-
-.notice{
-  color:#ffd68a;
-  font-size:12px;
-  margin-top:-5px;
-  margin-bottom:12px;
-}
-
+.user{margin-left:auto;background:#12466a;border:1px solid #1675a5}
+.ai{margin-right:auto;background:#142a3e;border:1px solid #24516e}
+.error{color:#ffb4b4;border-color:#8c3c3c}
+.notice{color:#ffd68a;font-size:12px;margin-top:-5px;margin-bottom:12px}
 .input-area{
-  padding:15px;
-  display:flex;
-  gap:10px;
-  border-top:1px solid #16466a;
-  background:#10263b;
+  padding:15px;display:flex;gap:10px;border-top:1px solid #16466a;
+  background:#10263b
 }
-
-#messageInput{
-  flex:1;
-  min-width:0;
-}
-
-#sendButton{
-  background:#007fa8;
-  border:none;
-  font-weight:bold;
-}
-
-footer{
-  text-align:center;
-  padding:12px;
-  color:#7795aa;
-  font-size:12px;
-}
-
+#messageInput{flex:1;min-width:0}
+#sendButton{background:#007fa8;border:none;font-weight:bold}
+footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
 @media(max-width:600px){
   body{padding:0}
   .app{min-height:100vh;border-radius:0}
@@ -258,40 +94,25 @@ footer{
 </head>
 
 <body>
-
 <main class="app">
 
 <header>
   <div class="brand">⚡ BALVEER AI</div>
-  <div class="subtitle">
-    BALVEER AI JARVIS — Your Personal Smart AI Assistant
-  </div>
-  <div class="status" id="connectionStatus">
-    ● CHECKING CONNECTION...
-  </div>
+  <div class="subtitle">BALVEER AI JARVIS — Your Personal Smart AI Assistant</div>
+  <div class="status" id="connectionStatus">● CHECKING CONNECTION...</div>
 </header>
 
 <section id="loginScreen">
   <div class="login-title">🔐 BALVEER AI LOGIN</div>
-
   <div class="login-description">
     आपका निजी AI Dashboard।<br>
     आगे बढ़ने के लिए अपना Login Password डालें।
   </div>
-
   <form id="loginForm">
-    <input
-      id="passwordInput"
-      type="password"
+    <input id="passwordInput" type="password"
       placeholder="अपना Login Password डालें"
-      autocomplete="current-password"
-      required
-    >
-
-    <button id="loginButton" type="submit">
-      LOGIN ➜
-    </button>
-
+      autocomplete="current-password" required>
+    <button id="loginButton" type="submit">LOGIN ➜</button>
     <div id="loginMessage" aria-live="polite"></div>
   </form>
 </section>
@@ -301,6 +122,7 @@ footer{
   <div class="toolbar">
     <button id="newChatButton" type="button">＋ New Chat</button>
     <button id="historyButton" type="button">◷ Chat History</button>
+    <button id="memoryButton" type="button">🧠 Memory</button>
     <button id="clearChatButton" type="button">Clear Screen</button>
     <button id="logoutButton" type="button">Logout</button>
   </div>
@@ -310,33 +132,35 @@ footer{
     <div id="historyList"></div>
   </section>
 
+  <section id="memoryPanel">
+    <div class="memory-title">🧠 Smart Memory Management</div>
+    <div class="memory-actions">
+      <button id="refreshMemoryButton" type="button">↻ Refresh Memory</button>
+    </div>
+    <div id="memoryMessage" class="memory-message" aria-live="polite">
+      Memory लोड करने के लिए Refresh दबाएँ।
+    </div>
+    <div id="memoryList"></div>
+  </section>
+
   <section id="chat" aria-live="polite"></section>
 
   <form class="input-area" id="chatForm">
-    <input
-      id="messageInput"
-      type="text"
+    <input id="messageInput" type="text"
       placeholder="BALVEER AI से कुछ पूछें..."
-      autocomplete="off"
-      required
-    >
+      autocomplete="off" required>
     <button id="sendButton" type="submit">Send ➤</button>
   </form>
 
 </section>
 
-<footer>
-  BALVEER AI • LOGIN SECURITY • CHAT HISTORY
-</footer>
-
+<footer>BALVEER AI • LOGIN SECURITY • CHAT HISTORY • SMART MEMORY</footer>
 </main>
 
 <script>
 "use strict";
 
-const API_URL =
-"https://balveer-ai.balveersamerwal123-458.workers.dev/";
-
+const API_URL = "https://balveer-ai.balveersamerwal123-458.workers.dev/";
 const SESSIONS_KEY = "balveer_sessions_v10";
 const TOKEN_KEY = "balveer_login_token";
 
@@ -355,16 +179,27 @@ const statusText = document.getElementById("connectionStatus");
 const historyPanel = document.getElementById("historyPanel");
 const historyList = document.getElementById("historyList");
 
+const memoryPanel = document.getElementById("memoryPanel");
+const memoryList = document.getElementById("memoryList");
+const memoryMessage = document.getElementById("memoryMessage");
+const memoryButton = document.getElementById("memoryButton");
+const refreshMemoryButton = document.getElementById("refreshMemoryButton");
+
 let isSending = false;
+let isMemoryLoading = false;
 let currentSessionId = null;
 let sessions = [];
 
+const CATEGORY_NAMES = {
+  general:"सामान्य",
+  preference:"पसंद",
+  project:"प्रोजेक्ट",
+  workflow:"काम करने का तरीका"
+};
+
 function getToken(){
-  try{
-    return sessionStorage.getItem(TOKEN_KEY) || "";
-  }catch(error){
-    return "";
-  }
+  try{return sessionStorage.getItem(TOKEN_KEY) || "";}
+  catch(error){return "";}
 }
 
 function saveToken(token){
@@ -372,19 +207,14 @@ function saveToken(token){
 }
 
 function removeToken(){
-  try{
-    sessionStorage.removeItem(TOKEN_KEY);
-  }catch(error){
-    console.error("Token clear error:",error);
-  }
+  try{sessionStorage.removeItem(TOKEN_KEY);}
+  catch(error){console.error("Token clear error:",error);}
 }
 
 function showLogin(message){
   removeToken();
-
   dashboard.style.display = "none";
   loginScreen.style.display = "block";
-
   loginMessage.textContent = message || "";
   passwordInput.value = "";
   passwordInput.focus();
@@ -404,44 +234,28 @@ function authHeaders(){
 }
 
 function createSessionId(){
-  if(window.crypto && crypto.randomUUID){
-    return crypto.randomUUID();
-  }
-
-  return "session-" +
-    Date.now() + "-" +
-    Math.random().toString(36).slice(2);
+  if(window.crypto && crypto.randomUUID)return crypto.randomUUID();
+  return "session-" + Date.now() + "-" + Math.random().toString(36).slice(2);
 }
 
 function saveSessions(){
-  try{
-    localStorage.setItem(
-      SESSIONS_KEY,
-      JSON.stringify(sessions)
-    );
-  }catch(error){
-    console.error("Session save error:",error);
-  }
+  try{localStorage.setItem(SESSIONS_KEY,JSON.stringify(sessions));}
+  catch(error){console.error("Session save error:",error);}
 }
 
 function loadSessions(){
   try{
     const saved = localStorage.getItem(SESSIONS_KEY);
-
     if(saved){
       const parsed = JSON.parse(saved);
-
       if(Array.isArray(parsed)){
         sessions = parsed.filter(item =>
-          item &&
-          typeof item.id === "string" &&
+          item && typeof item.id === "string" &&
           typeof item.title === "string"
         );
       }
     }
-  }catch(error){
-    console.error("Session load error:",error);
-  }
+  }catch(error){console.error("Session load error:",error);}
 
   if(!sessions.some(item => item.id === "default")){
     sessions.unshift({
@@ -450,44 +264,27 @@ function loadSessions(){
       updatedAt:Date.now()
     });
   }
-
   saveSessions();
 }
 
 function addMessage(text,type){
   const message = document.createElement("div");
-
   message.className = "message " + type;
   message.textContent = String(text);
-
   chat.appendChild(message);
   chat.scrollTop = chat.scrollHeight;
-
   return message;
 }
 
 function showGreeting(text){
   chat.innerHTML = "";
-
-  addMessage(
-    text || "नमस्ते! मैं BALVEER AI हूँ। बताइए, मैं आपकी क्या मदद करूँ?",
-    "ai"
-  );
+  addMessage(text || "नमस्ते! मैं BALVEER AI हूँ। बताइए, मैं आपकी क्या मदद करूँ?","ai");
 }
 
 function updateSessionTitle(message){
-  const session = sessions.find(
-    item => item.id === currentSessionId
-  );
-
-  if(session && session.title === "नई चैट"){
-    session.title = message.slice(0,45);
-  }
-
-  if(session){
-    session.updatedAt = Date.now();
-  }
-
+  const session = sessions.find(item => item.id === currentSessionId);
+  if(session && session.title === "नई चैट")session.title = message.slice(0,45);
+  if(session)session.updatedAt = Date.now();
   saveSessions();
 }
 
@@ -495,16 +292,12 @@ async function checkConnection(){
   try{
     const response = await fetch(API_URL);
     const data = await response.json();
-
     if(response.ok && data.success){
-      statusText.innerHTML =
-        "● <span>CONNECTED — ONLINE</span>";
+      statusText.innerHTML = "● <span>CONNECTED — ONLINE</span>";
       return true;
     }
-
     statusText.textContent = "● CONNECTION ERROR";
     return false;
-
   }catch(error){
     statusText.textContent = "● CONNECTION FAILED";
     return false;
@@ -519,43 +312,28 @@ async function login(password){
   try{
     const response = await fetch(API_URL,{
       method:"POST",
-      headers:{
-        "Content-Type":"application/json"
-      },
-      body:JSON.stringify({
-        action:"login",
-        password:password
-      })
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action:"login",password:password})
     });
-
     const data = await response.json();
 
     if(!response.ok || !data.success || !data.token){
-      throw new Error(
-        data.error || "Login सफल नहीं हुआ।"
-      );
+      throw new Error(data.error || "Login सफल नहीं हुआ।");
     }
 
     saveToken(data.token);
     passwordInput.value = "";
-
     showDashboard();
     loadSessions();
 
-    const lastSession = sessions
-      .slice()
-      .sort((a,b) => b.updatedAt - a.updatedAt)[0];
-
+    const lastSession = sessions.slice().sort((a,b)=>b.updatedAt-a.updatedAt)[0];
     currentSessionId = lastSession.id;
 
     renderHistory();
-
     await loadSession(currentSessionId);
 
   }catch(error){
-    loginMessage.textContent =
-      error.message || "Login में समस्या आई।";
-
+    loginMessage.textContent = error.message || "Login में समस्या आई।";
   }finally{
     loginButton.disabled = false;
     loginButton.textContent = "LOGIN ➜";
@@ -564,76 +342,55 @@ async function login(password){
 
 loginForm.addEventListener("submit",function(event){
   event.preventDefault();
-
   const password = passwordInput.value;
-
   if(!password.trim()){
     loginMessage.textContent = "Password डालें।";
     return;
   }
-
   login(password);
 });
 
 async function loadSession(sessionId){
-  if(isSending) return;
+  if(isSending)return;
 
   currentSessionId = sessionId;
   chat.innerHTML = "";
-
   addMessage("पुरानी बातचीत लोड हो रही है...","ai");
 
   try{
-    const url =
-      API_URL +
-      "?action=history&session_id=" +
-      encodeURIComponent(sessionId) +
-      "&limit=100";
+    const url = API_URL + "?action=history&session_id=" +
+      encodeURIComponent(sessionId) + "&limit=100";
 
     const response = await fetch(url,{
       method:"GET",
-      headers:{
-        "Authorization":"Bearer " + getToken()
-      }
+      headers:{"Authorization":"Bearer " + getToken()}
     });
-
     const data = await response.json();
 
     if(response.status === 401){
       showLogin("Session समाप्त हो गया है। दोबारा Login करें।");
       return;
     }
-
     if(!response.ok || !data.success){
-      throw new Error(
-        data.error || "History load नहीं हुई।"
-      );
+      throw new Error(data.error || "History load नहीं हुई।");
     }
 
     chat.innerHTML = "";
-
-    const history = Array.isArray(data.history)
-      ? data.history.slice().reverse()
-      : [];
+    const history = Array.isArray(data.history) ? data.history.slice().reverse() : [];
 
     if(history.length === 0){
       showGreeting("यह नई बातचीत है। अपना सवाल पूछिए।");
     }else{
-      history.forEach(item => {
+      history.forEach(item=>{
         addMessage(item.user_message,"user");
         addMessage(item.ai_reply,"ai");
       });
     }
-
     renderHistory();
 
   }catch(error){
     chat.innerHTML = "";
-
-    addMessage(
-      "History लोड करने में समस्या: " + error.message,
-      "ai error"
-    );
+    addMessage("History लोड करने में समस्या: " + error.message,"ai error");
   }
 }
 
@@ -647,68 +404,43 @@ function renderHistory(){
     return;
   }
 
-  const sorted = sessions.slice().sort(
-    (a,b) => b.updatedAt - a.updatedAt
-  );
-
-  sorted.forEach(session => {
+  const sorted = sessions.slice().sort((a,b)=>b.updatedAt-a.updatedAt);
+  sorted.forEach(session=>{
     const button = document.createElement("button");
-
     button.type = "button";
     button.className = "history-item";
-
-    if(session.id === currentSessionId){
-      button.classList.add("active");
-    }
-
+    if(session.id === currentSessionId)button.classList.add("active");
     button.textContent = session.title;
-
-    button.addEventListener("click",function(){
-      loadSession(session.id);
-    });
-
+    button.addEventListener("click",()=>loadSession(session.id));
     historyList.appendChild(button);
   });
 }
 
 function newChat(){
-  if(isSending) return;
-
+  if(isSending)return;
   currentSessionId = createSessionId();
-
   sessions.push({
     id:currentSessionId,
     title:"नई चैट",
     updatedAt:Date.now()
   });
-
   saveSessions();
-
-  showGreeting(
-    "नमस्ते! मैं BALVEER AI हूँ। नई चैट शुरू हो गई है।"
-  );
-
+  showGreeting("नमस्ते! मैं BALVEER AI हूँ। नई चैट शुरू हो गई है।");
   renderHistory();
-
   historyPanel.classList.remove("show");
   input.focus();
 }
 
 async function sendMessage(message){
-  if(isSending || !currentSessionId) return;
+  if(isSending || !currentSessionId)return;
 
   isSending = true;
-
   sendButton.disabled = true;
   input.disabled = true;
   sendButton.textContent = "WAIT...";
 
   addMessage(message,"user");
-
-  const loadingMessage = addMessage(
-    "BALVEER AI जवाब तैयार कर रहा है...",
-    "ai"
-  );
+  const loadingMessage = addMessage("BALVEER AI जवाब तैयार कर रहा है...","ai");
 
   updateSessionTitle(message);
   renderHistory();
@@ -717,59 +449,45 @@ async function sendMessage(message){
     const response = await fetch(API_URL,{
       method:"POST",
       headers:authHeaders(),
-      body:JSON.stringify({
-        message:message,
-        session_id:currentSessionId
-      })
+      body:JSON.stringify({message:message,session_id:currentSessionId})
     });
-
     const data = await response.json();
 
     if(response.status === 401){
       showLogin("Session समाप्त हो गया है। दोबारा Login करें।");
       return;
     }
-
     if(!response.ok || !data.success){
-      throw new Error(
-        data.error || "AI से जवाब प्राप्त नहीं हुआ।"
-      );
+      throw new Error(data.error || "AI से जवाब प्राप्त नहीं हुआ।");
     }
 
     const reply = data.reply || data.answer || "";
-
-    if(!String(reply).trim()){
-      throw new Error("AI ने खाली जवाब भेजा।");
-    }
+    if(!String(reply).trim())throw new Error("AI ने खाली जवाब भेजा।");
 
     loadingMessage.textContent = reply;
     loadingMessage.className = "message ai";
 
     if(data.history_saved === true){
-      statusText.innerHTML =
-        "● <span>ONLINE — CHAT SAVED</span>";
+      statusText.innerHTML = "● <span>ONLINE — CHAT SAVED</span>";
     }else{
       const warning = document.createElement("div");
       warning.className = "notice";
-      warning.textContent =
-        "ध्यान दें: यह बातचीत D1 Database में सेव नहीं हुई। " +
+      warning.textContent = "ध्यान दें: यह बातचीत D1 Database में सेव नहीं हुई। " +
         (data.database_error || "");
-
       chat.appendChild(warning);
+      statusText.textContent = "● ONLINE — DATABASE SAVE ERROR";
+    }
 
-      statusText.textContent =
-        "● ONLINE — DATABASE SAVE ERROR";
+    if(data.memory_status === "error"){
+      console.warn("Memory save warning:",data.memory_error);
     }
 
     saveSessions();
     renderHistory();
 
   }catch(error){
-    loadingMessage.textContent =
-      "समस्या: " + (error.message || "कनेक्शन में समस्या आई।");
-
+    loadingMessage.textContent = "समस्या: " + (error.message || "कनेक्शन में समस्या आई।");
     loadingMessage.className = "message ai error";
-
   }finally{
     isSending = false;
     sendButton.disabled = false;
@@ -782,47 +500,237 @@ async function sendMessage(message){
 
 form.addEventListener("submit",function(event){
   event.preventDefault();
-
   const message = input.value.trim();
-
-  if(!message || isSending) return;
-
+  if(!message || isSending)return;
   input.value = "";
   sendMessage(message);
 });
 
-document.getElementById("newChatButton")
-.addEventListener("click",newChat);
+// ------------------------------
+// MEMORY MANAGEMENT
+// ------------------------------
 
-document.getElementById("historyButton")
-.addEventListener("click",function(){
+function memoryApiError(response,data){
+  if(response.status === 401){
+    showLogin("Session समाप्त हो गया है। दोबारा Login करें।");
+    return true;
+  }
+  if(!response.ok || !data.success){
+    throw new Error(data.error || "Memory API में समस्या आई।");
+  }
+  return false;
+}
+
+async function loadMemories(){
+  if(isMemoryLoading)return;
+
+  isMemoryLoading = true;
+  refreshMemoryButton.disabled = true;
+  refreshMemoryButton.textContent = "LOADING...";
+  memoryMessage.textContent = "Saved Memories लोड हो रही हैं...";
+  memoryList.innerHTML = "";
+
+  try{
+    const response = await fetch(API_URL + "?action=memory",{
+      method:"GET",
+      headers:{"Authorization":"Bearer " + getToken()}
+    });
+    const data = await response.json();
+
+    if(memoryApiError(response,data))return;
+
+    const memories = Array.isArray(data.memories) ? data.memories : [];
+    memoryMessage.textContent = "कुल Saved Memories: " + memories.length;
+
+    if(memories.length === 0){
+      memoryList.innerHTML = "";
+      const empty = document.createElement("div");
+      empty.className = "memory-empty";
+      empty.textContent = "अभी कोई Memory सेव नहीं है। BALVEER AI उपयोगी जानकारी अपने आप सेव कर सकता है।";
+      memoryList.appendChild(empty);
+      return;
+    }
+
+    memories.forEach(memory=>renderMemoryCard(memory));
+
+  }catch(error){
+    memoryMessage.textContent = "Memory लोड नहीं हुई: " + error.message;
+  }finally{
+    isMemoryLoading = false;
+    refreshMemoryButton.disabled = false;
+    refreshMemoryButton.textContent = "↻ Refresh Memory";
+  }
+}
+
+function renderMemoryCard(memory){
+  const card = document.createElement("div");
+  card.className = "memory-card";
+
+  const key = document.createElement("div");
+  key.className = "memory-key";
+  key.textContent = memory.memory_key || "Memory";
+
+  const valueLabel = document.createElement("div");
+  valueLabel.className = "memory-meta";
+  valueLabel.textContent = "Memory जानकारी";
+
+  const valueInput = document.createElement("input");
+  valueInput.type = "text";
+  valueInput.maxLength = 300;
+  valueInput.value = memory.memory_value || "";
+  valueInput.setAttribute("aria-label","Memory जानकारी");
+
+  const categoryLabel = document.createElement("div");
+  categoryLabel.className = "memory-meta";
+  categoryLabel.textContent = "Category";
+
+  const categorySelect = document.createElement("select");
+
+  Object.entries(CATEGORY_NAMES).forEach(([value,label])=>{
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    categorySelect.appendChild(option);
+  });
+
+  categorySelect.value = CATEGORY_NAMES[memory.category]
+    ? memory.category : "general";
+
+  const date = document.createElement("div");
+  date.className = "memory-meta";
+  date.textContent = "आखिरी अपडेट: " + (memory.updated_at || "उपलब्ध नहीं");
+
+  const actions = document.createElement("div");
+  actions.className = "memory-actions";
+
+  const saveButton = document.createElement("button");
+  saveButton.type = "button";
+  saveButton.className = "memory-save";
+  saveButton.textContent = "Save Changes";
+
+  const deleteButton = document.createElement("button");
+  deleteButton.type = "button";
+  deleteButton.className = "memory-delete";
+  deleteButton.textContent = "Delete";
+
+  saveButton.addEventListener("click",async()=>{
+    const newValue = valueInput.value.trim();
+    const newCategory = categorySelect.value;
+
+    if(!newValue){
+      alert("Memory खाली नहीं हो सकती।");
+      return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try{
+      const response = await fetch(API_URL,{
+        method:"POST",
+        headers:authHeaders(),
+        body:JSON.stringify({
+          action:"memory_update",
+          id:Number(memory.id),
+          value:newValue,
+          category:newCategory
+        })
+      });
+
+      const data = await response.json();
+      if(memoryApiError(response,data))return;
+
+      memoryMessage.textContent = "Memory सफलतापूर्वक अपडेट हुई।";
+      await loadMemories();
+
+    }catch(error){
+      alert("Memory अपडेट नहीं हुई: " + error.message);
+    }finally{
+      saveButton.disabled = false;
+      saveButton.textContent = "Save Changes";
+    }
+  });
+
+  deleteButton.addEventListener("click",async()=>{
+    if(!confirm("क्या आप यह Memory हमेशा के लिए Delete करना चाहते हैं?"))return;
+
+    deleteButton.disabled = true;
+    deleteButton.textContent = "Deleting...";
+
+    try{
+      const response = await fetch(API_URL,{
+        method:"POST",
+        headers:authHeaders(),
+        body:JSON.stringify({
+          action:"memory_delete",
+          id:Number(memory.id)
+        })
+      });
+
+      const data = await response.json();
+      if(memoryApiError(response,data))return;
+
+      memoryMessage.textContent = "Memory Delete हो गई।";
+      await loadMemories();
+
+    }catch(error){
+      alert("Memory Delete नहीं हुई: " + error.message);
+    }finally{
+      deleteButton.disabled = false;
+      deleteButton.textContent = "Delete";
+    }
+  });
+
+  actions.appendChild(saveButton);
+  actions.appendChild(deleteButton);
+
+  card.appendChild(key);
+  card.appendChild(valueLabel);
+  card.appendChild(valueInput);
+  card.appendChild(categoryLabel);
+  card.appendChild(categorySelect);
+  card.appendChild(date);
+  card.appendChild(actions);
+
+  memoryList.appendChild(card);
+}
+
+// ------------------------------
+// BUTTON EVENTS
+// ------------------------------
+
+document.getElementById("newChatButton").addEventListener("click",newChat);
+
+document.getElementById("historyButton").addEventListener("click",()=>{
   historyPanel.classList.toggle("show");
+  memoryPanel.classList.remove("show");
   renderHistory();
 });
 
-document.getElementById("clearChatButton")
-.addEventListener("click",function(){
-  if(isSending) return;
+memoryButton.addEventListener("click",()=>{
+  const opening = !memoryPanel.classList.contains("show");
+  memoryPanel.classList.toggle("show");
+  historyPanel.classList.remove("show");
 
-  if(!confirm(
-    "क्या आप वर्तमान स्क्रीन साफ करना चाहते हैं? " +
-    "Database में सेव पुरानी बातचीत सुरक्षित रहेगी।"
-  )){
-    return;
-  }
+  if(opening)loadMemories();
+});
 
+refreshMemoryButton.addEventListener("click",loadMemories);
+
+document.getElementById("clearChatButton").addEventListener("click",()=>{
+  if(isSending)return;
+  if(!confirm("क्या आप वर्तमान स्क्रीन साफ करना चाहते हैं? Database में सेव पुरानी बातचीत सुरक्षित रहेगी।"))return;
   showGreeting("स्क्रीन साफ हो गई है। नया सवाल पूछिए।");
 });
 
-document.getElementById("logoutButton")
-.addEventListener("click",function(){
+document.getElementById("logoutButton").addEventListener("click",()=>{
   if(isSending){
     alert("पहले चल रही चैट पूरी होने दें।");
     return;
   }
-
   removeToken();
   historyPanel.classList.remove("show");
+  memoryPanel.classList.remove("show");
   chat.innerHTML = "";
   showLogin("आप Logout हो गए हैं।");
 });
@@ -831,7 +739,6 @@ async function startApp(){
   await checkConnection();
 
   const token = getToken();
-
   if(!token){
     showLogin("");
     return;
@@ -840,20 +747,14 @@ async function startApp(){
   showDashboard();
   loadSessions();
 
-  const lastSession = sessions
-    .slice()
-    .sort((a,b) => b.updatedAt - a.updatedAt)[0];
-
+  const lastSession = sessions.slice().sort((a,b)=>b.updatedAt-a.updatedAt)[0];
   currentSessionId = lastSession.id;
 
   renderHistory();
-
   await loadSession(currentSessionId);
 }
 
 startApp();
-
 </script>
-
 </body>
 </html>
