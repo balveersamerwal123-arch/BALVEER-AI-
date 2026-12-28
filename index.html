@@ -51,11 +51,18 @@ input:focus,select:focus{border-color:#00d5ff}
 }
 #historyPanel.show,#memoryPanel.show{display:block}
 .history-title,.memory-title{color:#00d5ff;font-weight:bold;margin-bottom:12px}
+.history-item-row{
+  display:flex;gap:8px;align-items:stretch;margin:7px 0
+}
 .history-item{
-  display:block;width:100%;text-align:left;margin:7px 0;background:#10263b;
+  display:block;flex:1;min-width:0;text-align:left;margin:0;background:#10263b;
   border-color:#24516e;overflow-wrap:anywhere
 }
 .history-item.active{border-color:#00d5ff;background:#16415b}
+.history-rename{
+  flex:0 0 auto;align-self:stretch;background:#263d52;border-color:#54738b;
+  padding:8px 11px;font-size:13px
+}
 .history-item-title{font-weight:bold;line-height:1.4}
 .history-item-meta{display:block;color:#9db9cc;font-size:11px;margin-top:5px;font-weight:normal}
 .memory-card{
@@ -408,6 +415,26 @@ async function loadSession(sessionId){
   }
 }
 
+function renameSession(sessionId){
+  const session = sessions.find(item => item.id === sessionId);
+  if(!session)return;
+
+  const currentTitle = session.title || "नई चैट";
+  const enteredTitle = window.prompt("इस चैट का नया नाम लिखें:",currentTitle);
+  if(enteredTitle === null)return;
+
+  const cleanTitle = enteredTitle.replace(/\s+/g," ").trim();
+  if(!cleanTitle){
+    alert("चैट का नाम खाली नहीं हो सकता।");
+    return;
+  }
+
+  session.title = cleanTitle.slice(0,60);
+  session.isUntitled = false;
+  saveSessions();
+  renderHistory();
+}
+
 function renderHistory(){
   historyList.innerHTML = "";
 
@@ -420,6 +447,9 @@ function renderHistory(){
 
   const sorted = sessions.slice().sort((a,b)=>(b.updatedAt || 0)-(a.updatedAt || 0));
   sorted.forEach(session=>{
+    const row = document.createElement("div");
+    row.className = "history-item-row";
+
     const button = document.createElement("button");
     button.type = "button";
     button.className = "history-item";
@@ -436,7 +466,20 @@ function renderHistory(){
     button.appendChild(title);
     button.appendChild(meta);
     button.addEventListener("click",()=>loadSession(session.id));
-    historyList.appendChild(button);
+
+    const renameButton = document.createElement("button");
+    renameButton.type = "button";
+    renameButton.className = "history-rename";
+    renameButton.textContent = "✏️ Rename";
+    renameButton.setAttribute("aria-label","Rename chat: " + (session.title || "नई चैट"));
+    renameButton.addEventListener("click",event=>{
+      event.stopPropagation();
+      renameSession(session.id);
+    });
+
+    row.appendChild(button);
+    row.appendChild(renameButton);
+    historyList.appendChild(row);
   });
 }
 
