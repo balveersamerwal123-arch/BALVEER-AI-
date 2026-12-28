@@ -56,6 +56,8 @@ input:focus,select:focus{border-color:#00d5ff}
   border-color:#24516e;overflow-wrap:anywhere
 }
 .history-item.active{border-color:#00d5ff;background:#16415b}
+.history-item-title{font-weight:bold;line-height:1.4}
+.history-item-meta{display:block;color:#9db9cc;font-size:11px;margin-top:5px;font-weight:normal}
 .memory-card{
   background:#10263b;border:1px solid #24516e;border-radius:11px;
   padding:13px;margin:10px 0
@@ -281,9 +283,21 @@ function showGreeting(text){
   addMessage(text || "नमस्ते! मैं BALVEER AI हूँ। बताइए, मैं आपकी क्या मदद करूँ?","ai");
 }
 
+function formatSessionDate(timestamp){
+  const date = new Date(Number(timestamp) || Date.now());
+  return date.toLocaleString("hi-IN",{
+    day:"2-digit",month:"short",year:"numeric",
+    hour:"2-digit",minute:"2-digit"
+  });
+}
+
 function updateSessionTitle(message){
   const session = sessions.find(item => item.id === currentSessionId);
-  if(session && session.title === "नई चैट")session.title = message.slice(0,45);
+  if(session && (!session.title || session.title === "नई चैट" || session.isUntitled)){
+    const cleanTitle = String(message).replace(/\s+/g," ").trim();
+    session.title = cleanTitle.slice(0,45) || "नई चैट";
+    session.isUntitled = false;
+  }
   if(session)session.updatedAt = Date.now();
   saveSessions();
 }
@@ -404,13 +418,23 @@ function renderHistory(){
     return;
   }
 
-  const sorted = sessions.slice().sort((a,b)=>b.updatedAt-a.updatedAt);
+  const sorted = sessions.slice().sort((a,b)=>(b.updatedAt || 0)-(a.updatedAt || 0));
   sorted.forEach(session=>{
     const button = document.createElement("button");
     button.type = "button";
     button.className = "history-item";
     if(session.id === currentSessionId)button.classList.add("active");
-    button.textContent = session.title;
+
+    const title = document.createElement("div");
+    title.className = "history-item-title";
+    title.textContent = session.title || "नई चैट";
+
+    const meta = document.createElement("small");
+    meta.className = "history-item-meta";
+    meta.textContent = formatSessionDate(session.updatedAt);
+
+    button.appendChild(title);
+    button.appendChild(meta);
     button.addEventListener("click",()=>loadSession(session.id));
     historyList.appendChild(button);
   });
@@ -422,6 +446,7 @@ function newChat(){
   sessions.push({
     id:currentSessionId,
     title:"नई चैट",
+    isUntitled:true,
     updatedAt:Date.now()
   });
   saveSessions();
