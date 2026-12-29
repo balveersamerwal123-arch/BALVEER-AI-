@@ -74,6 +74,11 @@ input:focus,select:focus{border-color:#00d5ff}
 .history-rename{background:#174767;border-color:#2878a5}
 .history-delete{background:#48252b;border-color:#8c3c3c}
 .history-delete:hover{background:#67313a}
+.history-search{display:flex;gap:8px;margin:0 0 10px}
+.history-search input{flex:1;min-width:0}
+.history-search button{white-space:nowrap;background:#07516b;border-color:#1687aa}
+.history-search-message{color:#9db9cc;font-size:12px;line-height:1.5;margin:5px 0}
+.history-search-snippet{color:#c4d8e6;font-size:12px;line-height:1.5;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere}
 .memory-card{
   background:#10263b;border:1px solid #24516e;border-radius:11px;
   padding:13px;margin:10px 0
@@ -152,6 +157,13 @@ footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
 
   <section id="historyPanel">
     <div class="history-title">◷ आपकी पुरानी बातचीत</div>
+    <div class="history-search">
+      <input id="chatSearchInput" type="search" maxlength="100"
+        placeholder="चैट के नाम या संदेश से खोजें..." autocomplete="off">
+      <button id="chatSearchButton" type="button">🔍 Search</button>
+    </div>
+    <div id="chatSearchMessage" class="history-search-message" aria-live="polite"></div>
+    <div id="chatSearchResults"></div>
     <div id="historyList"></div>
   </section>
 
@@ -202,6 +214,10 @@ const sendButton = document.getElementById("sendButton");
 const statusText = document.getElementById("connectionStatus");
 const historyPanel = document.getElementById("historyPanel");
 const historyList = document.getElementById("historyList");
+const chatSearchInput = document.getElementById("chatSearchInput");
+const chatSearchButton = document.getElementById("chatSearchButton");
+const chatSearchMessage = document.getElementById("chatSearchMessage");
+const chatSearchResults = document.getElementById("chatSearchResults");
 
 const memoryPanel = document.getElementById("memoryPanel");
 const memoryList = document.getElementById("memoryList");
@@ -497,6 +513,150 @@ function renderHistory(){
   });
 }
 
+function addSearchResult(session, detail, snippet){
+  const entry = document.createElement("div");
+  entry.className = "history-entry";
+
+  const openButton = document.createElement("button");
+  openButton.type = "button";
+  openButton.className = "history-item";
+  if(session.id === currentSessionId)openButton.classList.add("active");
+
+  const title = document.createElement("div");
+  title.className = "history-item-title";
+  title.textContent = session.title || "पुरानी चैट";
+
+  const meta = document.createElement("small");
+  meta.className = "history-item-meta";
+  meta.textContent = detail + " • " + formatSessionDate(session.updatedAt);
+
+  openButton.appendChild(title);
+  openButton.appendChild(meta);
+  openButton.addEventListener("click",()=>loadSession(session.id));
+  entry.appendChild(openButton);
+
+  if(snippet){
+    const preview = document.createElement("div");
+    preview.className = "history-search-snippet";
+    preview.textContent = snippet.length > 220 ? snippet.slice(0,220) + "…" : snippet;
+    entry.appendChild(preview);
+  }
+
+  chatSearchResults.appendChild(entry);
+}
+
+async function searchChats(){
+  const query = chatSearchInput.value.trim();
+  chatSearchResults.innerHTML = "";
+
+  if(query.length < 2){
+    chatSearchMessage.textContent = "खोजने के लिए कम-से-कम 2 अक्षर लिखें।";
+    return;
+  }
+  if(query.length > 100){
+    chatSearchMessage.textContent = "खोज 100 अक्षरों से छोटी रखें।";
+    return;
+  }
+
+  historyList.style.display = "none";
+  chatSearchButton.disabled = true;
+  chatSearchButton.textContent = "Searching...";
+  chatSearchMessage.textContent = "चैट खोजी जा रही हैं...";
+
+  const q = query.toLocaleLowerCase();
+  const found = new Map();
+
+  // Browser में सेव चैट के नाम भी खोजें।
+  sessions.forEach(session=>{
+    if(String(session.title || "").toLocaleLowerCase().includes(q)){
+      found.set(session.id,{
+        session:session,
+        detail:"चैट के नाम में मिला",
+        snippet:""
+      });
+    }
+  });
+
+  try{
+    // D1 Database में पुराने user और AI messages खोजें।
+    const url = API_URL + "?action=chat_search&q=" + encodeURIComponent(query);
+    const response = await fetch(url,{
+      method:"GET",
+      headers:{"Authorization":"Bearer " + getToken()}
+    });
+    const data = await response.json();
+
+    if(response.status === 401){
+      showLogin("Session समाप्त हो गया है। दोबारा Login करें।");
+      return;
+    }
+    if(!response.ok || !data.success){
+      throw new Error(data.error || "Chat Search में समस्या आई।");
+    }
+
+    const matches = Array.isArray(data.matches) ? data.matches : [];
+    matches.forEach(item=>{
+      const sessionId = String(item.session_id || "");
+      if(!sessionId)return;
+
+      let session = sessions.find(entry=>entry.id === sessionId);
+      const messageText = String(item.user_message || item.ai_reply || "");
+      if(!session){
+        const title = messageText.replace(/\s+/g," ").trim().slice(0,45) || "पुरानी चैट";
+        const parsedDate = Date.parse(item.created_at || "");
+        session = {
+          id:sessionId,
+          title:title,
+          updatedAt:Number.isFinite(parsedDate) ? parsedDate : Date.now()
+        };
+        sessions.push(session);
+        saveSessions();
+      }
+
+      const existing = found.get(sessionId);
+      const userMessage = String(item.user_message || "");
+      const aiReply = String(item.ai_reply || "");
+      const snippet = userMessage.toLocaleLowerCase().includes(q) ? userMessage : aiReply;
+      found.set(sessionId,{
+        session:session,
+        detail:existing ? "नाम और संदेश में मिला" : "संदेश में मिला",
+        snippet:snippet
+      });
+    });
+
+    if(found.size === 0){
+      chatSearchMessage.textContent = "इस शब्द से कोई चैट नहीं मिली।";
+      return;
+    }
+
+    chatSearchMessage.textContent = "कुल मिली हुई चैट: " + found.size;
+    Array.from(found.values())
+      .sort((a,b)=>(b.session.updatedAt || 0)-(a.session.updatedAt || 0))
+      .forEach(result=>addSearchResult(result.session,result.detail,result.snippet));
+
+  }catch(error){
+    chatSearchMessage.textContent = "खोज पूरी नहीं हुई: " + (error.message || "कनेक्शन समस्या");
+  }finally{
+    chatSearchButton.disabled = false;
+    chatSearchButton.textContent = "🔍 Search";
+  }
+}
+
+chatSearchButton.addEventListener("click",searchChats);
+chatSearchInput.addEventListener("keydown",event=>{
+  if(event.key === "Enter"){
+    event.preventDefault();
+    searchChats();
+  }
+});
+chatSearchInput.addEventListener("input",()=>{
+  if(!chatSearchInput.value.trim()){
+    chatSearchResults.innerHTML = "";
+    chatSearchMessage.textContent = "";
+    historyList.style.display = "";
+  }
+});
+
 function renameSession(session){
   const currentTitle = session.title || "नई चैट";
   const enteredTitle = prompt("इस चैट का नया नाम लिखें:",currentTitle);
@@ -589,6 +749,8 @@ function newChat(){
     updatedAt:Date.now()
   });
   saveSessions();
+  chatSearchResults.innerHTML = "";
+  chatSearchMessage.textContent = "";
   showGreeting("नमस्ते! मैं BALVEER AI हूँ। नई चैट शुरू हो गई है।");
   renderHistory();
   historyPanel.classList.remove("show");
