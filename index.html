@@ -37,6 +37,15 @@ input:focus,select:focus{border-color:#00d5ff}
 .login-title{color:#00d5ff;font-size:22px;font-weight:bold;text-align:center;margin-bottom:10px}
 .login-description{color:#9db9cc;text-align:center;line-height:1.6;font-size:14px;margin-bottom:24px}
 #loginForm{display:flex;flex-direction:column;gap:13px}
+.password-wrap{position:relative;width:100%}
+.password-wrap input{padding-right:54px}
+#togglePasswordButton{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;
+  border:0;background:transparent;color:#c4d8e6;font-size:20px;border-radius:8px
+}
+#togglePasswordButton:hover{background:#123653}
+#togglePasswordButton:focus-visible{outline:2px solid #00d5ff;outline-offset:1px}
 #loginButton{background:#007fa8;border:none;font-weight:bold;padding:13px}
 #loginMessage{color:#ffb4b4;font-size:13px;line-height:1.5;min-height:18px;text-align:center}
 #dashboard{display:none}
@@ -118,9 +127,14 @@ footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
     आगे बढ़ने के लिए अपना Login Password डालें।
   </div>
   <form id="loginForm">
-    <input id="passwordInput" type="password"
-      placeholder="अपना Login Password डालें"
-      autocomplete="current-password" required>
+    <div class="password-wrap">
+      <input id="passwordInput" type="password"
+        placeholder="अपना Login Password डालें"
+        autocomplete="current-password" required>
+      <button id="togglePasswordButton" type="button"
+        aria-label="पासवर्ड दिखाएँ" aria-pressed="false"
+        title="पासवर्ड दिखाएँ">👁️</button>
+    </div>
     <button id="loginButton" type="submit">LOGIN ➜</button>
     <div id="loginMessage" aria-live="polite"></div>
   </form>
@@ -177,6 +191,7 @@ const loginScreen = document.getElementById("loginScreen");
 const dashboard = document.getElementById("dashboard");
 const loginForm = document.getElementById("loginForm");
 const passwordInput = document.getElementById("passwordInput");
+const togglePasswordButton = document.getElementById("togglePasswordButton");
 const loginButton = document.getElementById("loginButton");
 const loginMessage = document.getElementById("loginMessage");
 
@@ -360,6 +375,18 @@ async function login(password){
     loginButton.textContent = "LOGIN ➜";
   }
 }
+
+togglePasswordButton.addEventListener("click",function(){
+  const willShow = passwordInput.type === "password";
+  passwordInput.type = willShow ? "text" : "password";
+  togglePasswordButton.textContent = willShow ? "🙈" : "👁️";
+  togglePasswordButton.setAttribute("aria-pressed",String(willShow));
+  togglePasswordButton.setAttribute(
+    "aria-label",willShow ? "पासवर्ड छिपाएँ" : "पासवर्ड दिखाएँ"
+  );
+  togglePasswordButton.title = willShow ? "पासवर्ड छिपाएँ" : "पासवर्ड दिखाएँ";
+  passwordInput.focus();
+});
 
 loginForm.addEventListener("submit",function(event){
   event.preventDefault();
