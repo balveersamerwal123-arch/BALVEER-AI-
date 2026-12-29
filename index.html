@@ -177,6 +177,7 @@ footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
   <div class="toolbar">
     <button id="newChatButton" type="button">＋ New Chat</button>
     <button id="historyButton" type="button">◷ Chat History</button>
+    <button id="exportChatButton" type="button" title="वर्तमान बातचीत को TXT फाइल में डाउनलोड करें" aria-label="वर्तमान चैट डाउनलोड करें">⬇️ Export Chat</button>
     <button id="webSearchButton" type="button">🌐 Google Search</button>
     <button id="voiceReplyButton" type="button" aria-pressed="false">🔊 Voice Reply: Off</button>
     <button id="memoryButton" type="button">🧠 Memory</button>
@@ -258,7 +259,7 @@ footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
 
 </section>
 
-<footer>BALVEER AI • LOGIN SECURITY • CHAT HISTORY • SMART MEMORY • VOICE • IMAGE AI • FILES</footer>
+<footer>BALVEER AI • LOGIN SECURITY • CHAT HISTORY • CHAT EXPORT • SMART MEMORY • VOICE • IMAGE AI • FILES</footer>
 </main>
 
 <script>
@@ -1721,11 +1722,86 @@ function renderMemoryCard(memory){
   memoryList.appendChild(card);
 }
 
+
+// ------------------------------
+// CHAT EXPORT: DOWNLOAD CURRENT OPEN CHAT AS UTF-8 TXT
+// ------------------------------
+
+function exportCurrentChat(){
+  if(isSending){
+    alert("पहले चल रही बातचीत पूरी होने दें, फिर Export करें।");
+    return;
+  }
+
+  if(!currentSessionId){
+    alert("कोई खुली हुई चैट उपलब्ध नहीं है।");
+    return;
+  }
+
+  // Export only actual user/assistant message bubbles currently displayed.
+  // Notices and loading labels are not included.
+  const messageElements = Array.from(
+    chat.querySelectorAll(".message.user, .message.ai")
+  );
+
+  const transcript = messageElements
+    .map(element=>{
+      const messageText = String(element.textContent || "").trim();
+      if(!messageText) return "";
+
+      if(element.classList.contains("user")){
+        return "आप:\n" + messageText;
+      }
+
+      const role = element.classList.contains("error")
+        ? "BALVEER AI (त्रुटि)"
+        : "BALVEER AI";
+      return role + ":\n" + messageText;
+    })
+    .filter(Boolean);
+
+  if(!transcript.some(entry=>entry.startsWith("आप:\n"))){
+    alert("इस चैट में डाउनलोड करने योग्य बातचीत अभी उपलब्ध नहीं है।");
+    return;
+  }
+
+  const session = sessions.find(item=>item.id === currentSessionId);
+  const chatTitle = String(session?.title || "BALVEER AI Chat").trim();
+  const exportTime = new Date();
+  const header = [
+    "BALVEER AI — CHAT EXPORT",
+    "चैट का नाम: " + chatTitle,
+    "Export किया गया: " + exportTime.toLocaleString("hi-IN"),
+    "नोट: इस फाइल में वर्तमान खुली चैट में दिखाई देने वाले संदेश शामिल हैं।",
+    "----------------------------------------",
+    ""
+  ];
+
+  const content = "\uFEFF" + header.concat(
+    transcript.flatMap(entry=>[entry,""])
+  ).join("\n");
+
+  const safeDate = exportTime.toISOString().slice(0,10);
+  const blob = new Blob([content],{type:"text/plain;charset=utf-8"});
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = "BALVEER-AI-Chat-" + safeDate + ".txt";
+  anchor.style.display = "none";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+
+  window.setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);
+  statusText.innerHTML = "● <span>CHAT EXPORT DOWNLOADED</span>";
+}
+
 // ------------------------------
 // BUTTON EVENTS
 // ------------------------------
 
 document.getElementById("newChatButton").addEventListener("click",newChat);
+document.getElementById("exportChatButton").addEventListener("click",exportCurrentChat);
 
 document.getElementById("historyButton").addEventListener("click",()=>{
   historyPanel.classList.toggle("show");
