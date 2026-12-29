@@ -178,6 +178,7 @@ footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
     <button id="newChatButton" type="button">＋ New Chat</button>
     <button id="historyButton" type="button">◷ Chat History</button>
     <button id="exportChatButton" type="button" title="वर्तमान बातचीत को TXT फाइल में डाउनलोड करें" aria-label="वर्तमान चैट डाउनलोड करें">⬇️ Export Chat</button>
+    <button id="exportAllChatsButton" type="button" title="सभी सेव की गई चैट ZIP फाइल में डाउनलोड करें" aria-label="सभी चैट डाउनलोड करें">📦 Export All Chats</button>
     <button id="webSearchButton" type="button">🌐 Google Search</button>
     <button id="voiceReplyButton" type="button" aria-pressed="false">🔊 Voice Reply: Off</button>
     <button id="memoryButton" type="button">🧠 Memory</button>
@@ -1797,11 +1798,273 @@ function exportCurrentChat(){
 }
 
 // ------------------------------
+// EXPORT ALL CHATS: FETCH D1 HISTORY AND BUILD A UTF-8 ZIP LOCALLY
+// ------------------------------
+
+function zipCrc32(bytes){
+  let crc = 0xFFFFFFFF;
+  for(let i=0;i<bytes.length;i++){
+    crc ^= bytes[i];
+    for(let bit=0;bit<8;bit++){
+      crc = (crc & 1) ? (0xEDB88320 ^ (crc >>> 1)) : (crc >>> 1);
+    }
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function zipDosDateTime(date){
+  const year = Math.max(1980,date.getFullYear());
+  const dosTime = (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds()/2);
+  const dosDate = ((year - 1980) << 9) | ((date.getMonth()+1) << 5) | date.getDate();
+  return {dosTime,dosDate};
+}
+
+function makeStoredZip(files){
+  if(files.length > 65535)throw new Error("ZIP में बहुत अधिक फाइलें हैं।");
+  const encoder = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let localOffset = 0;
+  const now = new Date();
+  const {dosTime,dosDate} = zipDosDateTime(now);
+
+  for(const file of files){
+    const nameBytes = encoder.encode(file.name);
+    const dataBytes = encoder.encode(file.content);
+    if(nameBytes.length > 65535)throw new Error("ZIP फाइल का नाम बहुत लंबा है।");
+    const crc = zipCrc32(dataBytes);
+
+    const localHeader = new Uint8Array(30 + nameBytes.length);
+    const localView = new DataView(localHeader.buffer);
+    localView.setUint32(0,0x04034B50,true);
+    localView.setUint16(4,20,true);
+    localView.setUint16(6,0x0800,true); // UTF-8 filenames
+    localView.setUint16(8,0,true); // Stored, no compression
+    localView.setUint16(10,dosTime,true);
+    localView.setUint16(12,dosDate,true);
+    localView.setUint32(14,crc,true);
+    localView.setUint32(18,dataBytes.length,true);
+    localView.setUint32(22,dataBytes.length,true);
+    localView.setUint16(26,nameBytes.length,true);
+    localView.setUint16(28,0,true);
+    localHeader.set(nameBytes,30);
+
+    localParts.push(localHeader,dataBytes);
+
+    const centralHeader = new Uint8Array(46 + nameBytes.length);
+    const centralView = new DataView(centralHeader.buffer);
+    centralView.setUint32(0,0x02014B50,true);
+    centralView.setUint16(4,20,true);
+    centralView.setUint16(6,20,true);
+    centralView.setUint16(8,0x0800,true);
+    centralView.setUint16(10,0,true);
+    centralView.setUint16(12,dosTime,true);
+    centralView.setUint16(14,dosDate,true);
+    centralView.setUint32(16,crc,true);
+    centralView.setUint32(20,dataBytes.length,true);
+    centralView.setUint32(24,dataBytes.length,true);
+    centralView.setUint16(28,nameBytes.length,true);
+    centralView.setUint16(30,0,true);
+    centralView.setUint16(32,0,true);
+    centralView.setUint16(34,0,true);
+    centralView.setUint16(36,0,true);
+    centralView.setUint32(38,0,true);
+    centralView.setUint32(42,localOffset,true);
+    centralHeader.set(nameBytes,46);
+    centralParts.push(centralHeader);
+
+    localOffset += localHeader.length + dataBytes.length;
+  }
+
+  const centralSize = centralParts.reduce((sum,part)=>sum+part.length,0);
+  const end = new Uint8Array(22);
+  const endView = new DataView(end.buffer);
+  endView.setUint32(0,0x06054B50,true);
+  endView.setUint16(4,0,true);
+  endView.setUint16(6,0,true);
+  endView.setUint16(8,files.length,true);
+  endView.setUint16(10,files.length,true);
+  endView.setUint32(12,centralSize,true);
+  endView.setUint32(16,localOffset,true);
+  endView.setUint16(20,0,true);
+
+  return new Blob([...localParts,...centralParts,end],{type:"application/zip"});
+}
+
+function safeZipFilePart(value){
+  const cleaned = String(value || "Chat")
+    .replace(/[<>:"/\\|?*\u0000-\u001F]/g,"_")
+    .replace(/[. ]+$/g,"")
+    .trim()
+    .slice(0,72);
+  return cleaned || "Chat";
+}
+
+function formatExportMessage(row){
+  const when = row.created_at ? "\nसमय: " + String(row.created_at) : "";
+  const userText = String(row.user_message || "");
+  const aiText = String(row.ai_reply || "");
+  return [
+    "आप:" + when,
+    userText,
+    "",
+    "BALVEER AI:",
+    aiText,
+    "",
+    "----------------------------------------",
+    ""
+  ].join("\n");
+}
+
+async function fetchAllSavedChatRows(button){
+  const allRows = [];
+  let beforeId = null;
+  let pageNumber = 0;
+
+  while(true){
+    const params = new URLSearchParams({action:"export_all",limit:"100"});
+    if(beforeId !== null)params.set("before_id",String(beforeId));
+    const response = await fetch(API_URL + "?" + params.toString(),{
+      method:"GET",
+      headers:{"Authorization":"Bearer " + getToken()}
+    });
+    const data = await response.json();
+
+    if(response.status === 401){
+      showLogin("Session समाप्त हो गया है। दोबारा Login करें।");
+      throw new Error("Login required.");
+    }
+    if(!response.ok || !data.success){
+      throw new Error(data.error || "Chat History डाउनलोड नहीं हो सकी।");
+    }
+
+    const rows = Array.isArray(data.history) ? data.history : [];
+    allRows.push(...rows);
+    pageNumber++;
+    button.textContent = "📦 Loading " + allRows.length + "...";
+
+    if(!data.has_more || rows.length === 0)break;
+    const nextBeforeId = Number(data.next_before_id);
+    if(!Number.isSafeInteger(nextBeforeId) || nextBeforeId <= 0 ||
+       (beforeId !== null && nextBeforeId >= beforeId)){
+      throw new Error("Chat History pagination में समस्या आई।");
+    }
+    beforeId = nextBeforeId;
+  }
+  return allRows;
+}
+
+async function exportAllChats(){
+  const button = document.getElementById("exportAllChatsButton");
+  if(isSending){
+    alert("पहले चल रही बातचीत पूरी होने दें, फिर Export All करें।");
+    return;
+  }
+  if(!getToken()){
+    alert("पहले BALVEER AI में Login करें।");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "📦 Loading...";
+  statusText.textContent = "● सभी सेव की गई चैट डाउनलोड की जा रही हैं...";
+
+  try{
+    const rows = await fetchAllSavedChatRows(button);
+    if(rows.length === 0){
+      alert("Database में Export करने के लिए कोई सेव की गई चैट नहीं मिली।");
+      statusText.textContent = "● ONLINE — NO CHATS TO EXPORT";
+      return;
+    }
+
+    const groups = new Map();
+    rows.forEach(row=>{
+      const sessionId = String(row.session_id || "default");
+      if(!groups.has(sessionId))groups.set(sessionId,[]);
+      groups.get(sessionId).push(row);
+    });
+
+    const sessionById = new Map(sessions.map(session=>[String(session.id),session]));
+    const usedNames = new Set();
+    const files = [];
+    const exportTime = new Date();
+
+    // Rows arrive newest first; each transcript is written oldest first.
+    for(const [sessionId,chatRows] of groups){
+      chatRows.sort((a,b)=>Number(a.id)-Number(b.id));
+      const knownSession = sessionById.get(sessionId);
+      const firstUserText = String(chatRows[0]?.user_message || "")
+        .replace(/\s+/g," ").trim();
+      const baseTitle = knownSession?.title || firstUserText.slice(0,48) || "Chat";
+      const tail = sessionId.replace(/[^a-zA-Z0-9]/g,"").slice(-8) || "default";
+      let filePart = safeZipFilePart(baseTitle) + "_" + tail;
+      let candidate = filePart + ".txt";
+      let suffix = 2;
+      while(usedNames.has(candidate.toLowerCase())){
+        candidate = filePart + "_" + suffix + ".txt";
+        suffix++;
+      }
+      usedNames.add(candidate.toLowerCase());
+
+      const transcript = [
+        "BALVEER AI — CHAT EXPORT",
+        "चैट का नाम: " + String(knownSession?.title || baseTitle),
+        "Session ID: " + sessionId,
+        "Export किया गया: " + exportTime.toLocaleString("hi-IN"),
+        "संदेश रिकॉर्ड: " + chatRows.length,
+        "नोट: यह बातचीत Cloudflare D1 Chat History से Export की गई है।",
+        "----------------------------------------",
+        "",
+        ...chatRows.map(formatExportMessage)
+      ].join("\n");
+      files.push({name:"BALVEER-AI-All-Chats/" + candidate,content:"\uFEFF" + transcript});
+    }
+
+    const readme = [
+      "BALVEER AI — ALL CHATS EXPORT",
+      "Export किया गया: " + exportTime.toLocaleString("hi-IN"),
+      "कुल चैट: " + groups.size,
+      "कुल रिकॉर्ड: " + rows.length,
+      "",
+      "हर TXT फाइल एक अलग बातचीत (session) है।",
+      "इमेज फाइलें इस ZIP में शामिल नहीं हैं; Chat History में सेव सवाल और जवाब शामिल हैं।",
+      "यह ZIP आपके डिवाइस पर तैयार की गई है।"
+    ].join("\n");
+    files.unshift({name:"README.txt",content:"\uFEFF" + readme});
+
+    const zipBlob = makeStoredZip(files);
+    const objectUrl = URL.createObjectURL(zipBlob);
+    const anchor = document.createElement("a");
+    anchor.href = objectUrl;
+    anchor.download = "BALVEER-AI-All-Chats-" + exportTime.toISOString().slice(0,10) + ".zip";
+    anchor.style.display = "none";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(()=>URL.revokeObjectURL(objectUrl),3000);
+
+    statusText.innerHTML = "● <span>ALL CHATS ZIP DOWNLOADED — " +
+      groups.size + " chats / " + rows.length + " records</span>";
+    alert("Export सफल! " + groups.size + " चैट और " + rows.length +
+      " संदेश रिकॉर्ड ZIP फाइल में डाउनलोड हुए।");
+  }catch(error){
+    if(error.message !== "Login required."){
+      alert("Export All पूरा नहीं हुआ: " + (error.message || "कनेक्शन समस्या"));
+      statusText.textContent = "● ONLINE — EXPORT ERROR";
+    }
+  }finally{
+    button.disabled = false;
+    button.textContent = "📦 Export All Chats";
+  }
+}
+
+// ------------------------------
 // BUTTON EVENTS
 // ------------------------------
 
 document.getElementById("newChatButton").addEventListener("click",newChat);
 document.getElementById("exportChatButton").addEventListener("click",exportCurrentChat);
+document.getElementById("exportAllChatsButton").addEventListener("click",exportAllChats);
 
 document.getElementById("historyButton").addEventListener("click",()=>{
   historyPanel.classList.toggle("show");
