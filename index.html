@@ -112,6 +112,10 @@ input:focus,select:focus{border-color:#00d5ff}
 }
 #messageInput{flex:1;min-width:0}
 #sendButton{background:#007fa8;border:none;font-weight:bold}
+#voiceInputButton{background:#174767;border-color:#2878a5;white-space:nowrap}
+#voiceInputButton.listening{background:#7a2e35;border-color:#d85a66}
+#voiceReplyButton.voice-on{background:#075b49;border-color:#00a982}
+.voice-status{padding:0 15px 10px;background:#10263b;color:#9db9cc;font-size:12px;line-height:1.5;min-height:22px}
 footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
 @media(max-width:600px){
   body{padding:0}
@@ -158,6 +162,7 @@ footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
     <button id="newChatButton" type="button">＋ New Chat</button>
     <button id="historyButton" type="button">◷ Chat History</button>
     <button id="webSearchButton" type="button">🌐 Google Search</button>
+    <button id="voiceReplyButton" type="button" aria-pressed="false">🔊 Voice Reply: Off</button>
     <button id="memoryButton" type="button">🧠 Memory</button>
     <button id="clearChatButton" type="button">Clear Screen</button>
     <button id="logoutButton" type="button">Logout</button>
@@ -206,12 +211,14 @@ footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
     <input id="messageInput" type="text"
       placeholder="BALVEER AI से कुछ पूछें..."
       autocomplete="off" required>
+    <button id="voiceInputButton" type="button" aria-label="आवाज़ से सवाल बोलें">🎙️</button>
     <button id="sendButton" type="submit">Send ➤</button>
   </form>
+  <div id="voiceStatus" class="voice-status" aria-live="polite">🎙️ बोलकर सवाल पूछने के लिए Mic दबाएँ। आवाज़ में जवाब पाने के लिए Voice Reply चालू करें। Mic की अनुमति देने से पहले ब्राउज़र की Voice Privacy सूचना पढ़ें।</div>
 
 </section>
 
-<footer>BALVEER AI • LOGIN SECURITY • CHAT HISTORY • SMART MEMORY</footer>
+<footer>BALVEER AI • LOGIN SECURITY • CHAT HISTORY • SMART MEMORY • VOICE</footer>
 </main>
 
 <script>
@@ -233,6 +240,9 @@ const chat = document.getElementById("chat");
 const input = document.getElementById("messageInput");
 const form = document.getElementById("chatForm");
 const sendButton = document.getElementById("sendButton");
+const voiceInputButton = document.getElementById("voiceInputButton");
+const voiceReplyButton = document.getElementById("voiceReplyButton");
+const voiceStatus = document.getElementById("voiceStatus");
 const statusText = document.getElementById("connectionStatus");
 const historyPanel = document.getElementById("historyPanel");
 const historyList = document.getElementById("historyList");
@@ -254,6 +264,10 @@ let isSending = false;
 let isMemoryLoading = false;
 let currentSessionId = null;
 let sessions = [];
+let voiceReplyEnabled = false;
+let recognition = null;
+let isListening = false;
+let micPrivacyAccepted = false;
 
 const CATEGORY_NAMES = {
   general:"सामान्य",
@@ -834,6 +848,7 @@ async function sendMessage(message){
 
     loadingMessage.textContent = reply;
     loadingMessage.className = "message ai";
+    speakReply(reply);
 
     if(data.history_saved === true){
       statusText.innerHTML = "● <span>ONLINE — CHAT SAVED</span>";
@@ -865,6 +880,125 @@ async function sendMessage(message){
     chat.scrollTop = chat.scrollHeight;
   }
 }
+
+// ------------------------------
+// FREE BROWSER VOICE FEATURES
+// ------------------------------
+
+function speakReply(text){
+  if(!voiceReplyEnabled || !("speechSynthesis" in window) || !text)return;
+  try{
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(String(text));
+    utterance.lang = "hi-IN";
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    utterance.onerror = function(){
+      voiceStatus.textContent = "आवाज़ में जवाब नहीं चल पाया। आप टेक्स्ट पढ़ सकते हैं।";
+    };
+    window.speechSynthesis.speak(utterance);
+    voiceStatus.textContent = "🔊 BALVEER AI जवाब आवाज़ में सुना रहा है।";
+  }catch(error){
+    voiceStatus.textContent = "Voice Reply इस ब्राउज़र में उपलब्ध नहीं है।";
+  }
+}
+
+function setupVoiceInput(){
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    voiceInputButton.disabled = true;
+    voiceInputButton.title = "इस ब्राउज़र में Voice Input उपलब्ध नहीं है";
+    voiceStatus.textContent = "इस ब्राउज़र में Voice Input सपोर्ट नहीं है। टेक्स्ट टाइप करके सवाल भेजें।";
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "hi-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = function(){
+    isListening = true;
+    voiceInputButton.classList.add("listening");
+    voiceInputButton.textContent = "⏹️";
+    voiceInputButton.setAttribute("aria-label","आवाज़ सुनना बंद करें");
+    voiceStatus.textContent = "🎙️ सुन रहा हूँ... अब अपना सवाल बोलें।";
+  };
+
+  recognition.onresult = function(event){
+    const transcript = event.results?.[0]?.[0]?.transcript || "";
+    if(transcript.trim()){
+      input.value = transcript.trim();
+      input.focus();
+      voiceStatus.textContent = "आवाज़ टेक्स्ट में बदल गई है। भेजने से पहले जाँचकर Send दबाएँ।";
+    }else{
+      voiceStatus.textContent = "आवाज़ समझ नहीं आई। कृपया दोबारा बोलें या टाइप करें।";
+    }
+  };
+
+  recognition.onerror = function(event){
+    const messages = {
+      "not-allowed":"Mic की अनुमति नहीं मिली। Browser Settings में Microphone अनुमति दें।",
+      "no-speech":"आवाज़ सुनाई नहीं दी। दोबारा कोशिश करें।",
+      "network":"Voice पहचानने के लिए नेटवर्क उपलब्ध नहीं है।",
+      "audio-capture":"Microphone नहीं मिल रहा। डिवाइस का Mic जाँचें."
+    };
+    voiceStatus.textContent = messages[event.error] || "Voice Input में समस्या आई। आप टाइप करके सवाल भेज सकते हैं।";
+  };
+
+  recognition.onend = function(){
+    isListening = false;
+    voiceInputButton.classList.remove("listening");
+    voiceInputButton.textContent = "🎙️";
+    voiceInputButton.setAttribute("aria-label","आवाज़ से सवाल बोलें");
+  };
+}
+
+voiceInputButton.addEventListener("click",function(){
+  if(!recognition){
+    voiceStatus.textContent = "इस ब्राउज़र में Voice Input उपलब्ध नहीं है। टेक्स्ट टाइप करें।";
+    return;
+  }
+  if(isListening){
+    recognition.stop();
+    return;
+  }
+  if(!micPrivacyAccepted){
+    const accepted = window.confirm(
+      "Voice Input के लिए Microphone इस्तेमाल होगा। कुछ ब्राउज़र आवाज़ को अपने speech-recognition service पर प्रोसेस करने भेज सकते हैं। BALVEER AI आपकी आवाज़ को खुद रिकॉर्ड करके सेव नहीं करता। क्या आप आगे बढ़ना चाहते हैं?"
+    );
+    if(!accepted){
+      voiceStatus.textContent = "Voice Input शुरू नहीं किया गया। आप चाहें तो टाइप करके सवाल भेज सकते हैं।";
+      return;
+    }
+    micPrivacyAccepted = true;
+  }
+  try{
+    recognition.start();
+  }catch(error){
+    voiceStatus.textContent = "Mic शुरू नहीं हो पाया। कुछ पल बाद दोबारा कोशिश करें।";
+  }
+});
+
+voiceReplyButton.addEventListener("click",function(){
+  if(!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined"){
+    voiceStatus.textContent = "इस ब्राउज़र में Voice Reply उपलब्ध नहीं है।";
+    return;
+  }
+  voiceReplyEnabled = !voiceReplyEnabled;
+  voiceReplyButton.classList.toggle("voice-on",voiceReplyEnabled);
+  voiceReplyButton.setAttribute("aria-pressed",String(voiceReplyEnabled));
+  voiceReplyButton.textContent = voiceReplyEnabled ? "🔊 Voice Reply: On" : "🔊 Voice Reply: Off";
+  if(!voiceReplyEnabled){
+    window.speechSynthesis.cancel();
+    voiceStatus.textContent = "Voice Reply बंद है।";
+  }else{
+    voiceStatus.textContent = "Voice Reply चालू है। BALVEER AI के नए जवाब आवाज़ में सुनाई देंगे।";
+  }
+});
+
+setupVoiceInput();
 
 form.addEventListener("submit",function(event){
   event.preventDefault();
@@ -1102,6 +1236,8 @@ document.getElementById("clearChatButton").addEventListener("click",()=>{
 });
 
 document.getElementById("logoutButton").addEventListener("click",()=>{
+  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  if(isListening && recognition)recognition.stop();
   if(isSending){
     alert("पहले चल रही चैट पूरी होने दें।");
     return;
