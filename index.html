@@ -931,9 +931,22 @@ async function sendMessage(message,displayMessage,documentSourceInfo){
     loadingMessage.className = "message ai";
     speakReply(reply);
 
-    // PDF source references are checked against page labels extracted from this file.
-    if(documentSourceInfo && documentSourceInfo.pageNumbers && documentSourceInfo.pageNumbers.length){
-      const sourceAudit = auditDocumentSourceCitations(reply,documentSourceInfo);
+    // Citation checks verify reference labels/page-map membership, not factual correctness.
+    if(documentSourceInfo){
+      let sourceAudit = "";
+      if(documentSourceInfo.pageNumbers && documentSourceInfo.pageNumbers.length){
+        sourceAudit = auditDocumentSourceCitations(
+          reply,
+          documentSourceInfo,
+          data.document_source_audit || null
+        );
+      }else if(data.document_source_audit){
+        if(data.document_source_audit.status === "missing_file_or_section_citation"){
+          sourceAudit = "⚠️ स्रोत-जाँच: जवाब में स्पष्ट फ़ाइल या अनुभाग संदर्भ नहीं मिला। मूल दस्तावेज़ से मिलान करें।";
+        }else{
+          sourceAudit = "ℹ️ स्रोत-जाँच: फ़ाइल/अनुभाग संदर्भ का लेबल मिला। यह जाँच तथ्य की सत्यता नहीं जाँचती; मूल दस्तावेज़ से मिलान करें।";
+        }
+      }
       if(sourceAudit){
         const sourceNotice = document.createElement("div");
         sourceNotice.className = "notice";
@@ -1228,12 +1241,18 @@ function getDocumentSourceInfo(text,fileName){
   };
 }
 
-function auditDocumentSourceCitations(reply,sourceInfo){
+function auditDocumentSourceCitations(reply,sourceInfo,serverAudit){
   const allowed = new Set(sourceInfo.pageNumbers || []);
   const citationPattern = /\[स्रोत\s*:\s*पृष्ठ\s*(\d+)\s*\]/gi;
   const citedPages = Array.from(String(reply || "").matchAll(citationPattern))
     .map(match=>Number(match[1]));
 
+  if(serverAudit && serverAudit.status === "invalid_page_reference"){
+    const invalid = Array.isArray(serverAudit.invalid_pages) ? serverAudit.invalid_pages : [];
+    return "⚠️ स्रोत-जाँच: जवाब में ऐसे PDF पेज का संदर्भ है जो भेजे गए टेक्स्ट के पेज-मैप में नहीं मिला" +
+      (invalid.length ? " (" + invalid.join(", ") + ")" : "") +
+      ". मूल PDF से जाँचें।";
+  }
   if(citedPages.length === 0){
     return "⚠️ स्रोत-जाँच: जवाब में PDF पृष्ठ का स्पष्ट संदर्भ नहीं मिला। उत्तर को मूल PDF से मिलाकर जाँचें।";
   }
@@ -1243,7 +1262,7 @@ function auditDocumentSourceCitations(reply,sourceInfo){
     return "⚠️ स्रोत-जाँच: जवाब में पृष्ठ " + invalidPages.join(", ") +
       " का संदर्भ है, लेकिन ये पृष्ठ पढ़े गए PDF पृष्ठों में उपलब्ध नहीं हैं। उत्तर को जाँचें।";
   }
-  return "";
+  return "ℹ️ स्रोत-जाँच: दिए गए पेज नंबर पढ़े गए PDF पेज-मैप में मौजूद हैं। यह जाँच साबित नहीं करती कि हर तथ्य उसी पेज पर सही है; मूल PDF से मिलान करें।";
 }
 
 async function extractPdfText(file){
@@ -1252,6 +1271,7 @@ async function extractPdfText(file){
   const pdf = await pdfjsLib.getDocument({data:new Uint8Array(buffer)}).promise;
   const pagesToRead = Math.min(pdf.numPages,MAX_PDF_PAGES);
   const parts = [];
+  const emptyTextPages = [];
   let totalChars = 0;
   try{
     for(let pageNumber=1; pageNumber<=pagesToRead; pageNumber++){
@@ -1264,6 +1284,8 @@ async function extractPdfText(file){
       if(pageText.trim()){
         parts.push("[पृष्ठ " + pageNumber + "]\n" + pageText);
         totalChars += pageText.length;
+      }else{
+        emptyTextPages.push(pageNumber);
       }
       if(totalChars >= MAX_DOCUMENT_TEXT_CHARS)break;
     }
@@ -1277,6 +1299,7 @@ async function extractPdfText(file){
   const notes = [];
   if(pdf.numPages > MAX_PDF_PAGES)notes.push("पहले " + MAX_PDF_PAGES + " पृष्ठ पढ़े गए।");
   if(totalChars > MAX_DOCUMENT_TEXT_CHARS || text.length >= MAX_DOCUMENT_TEXT_CHARS)notes.push("दस्तावेज़ का केवल शुरुआती टेक्स्ट पढ़ा गया।");
+  if(emptyTextPages.length)notes.push("इन पृष्ठों से selectable text नहीं मिला: " + emptyTextPages.join(", ") + ". ये स्कैन/चित्र वाले पृष्ठ हो सकते हैं; OCR अभी उपलब्ध नहीं है।");
   return {text,notes};
 }
 
@@ -1302,7 +1325,8 @@ async function extractDocumentText(file){
   if(extension === "docx" || file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"){
     return await extractDocxText(file);
   }
-  if(["txt","md","csv"].includes(extension) || file.type.startsWith("text/")){
+  const allowedTextMimeTypes = ["text/plain","text/markdown","text/csv","application/csv"];
+  if(["txt","md","csv"].includes(extension) || allowedTextMimeTypes.includes(file.type)){
     const raw = await file.text();
     const text = cleanExtractedText(raw).slice(0,MAX_DOCUMENT_TEXT_CHARS);
     if(!text)throw new Error("इस फाइल में पढ़ने योग्य टेक्स्ट नहीं मिला।");
