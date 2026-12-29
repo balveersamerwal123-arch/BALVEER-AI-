@@ -51,20 +51,20 @@ input:focus,select:focus{border-color:#00d5ff}
 }
 #historyPanel.show,#memoryPanel.show{display:block}
 .history-title,.memory-title{color:#00d5ff;font-weight:bold;margin-bottom:12px}
-.history-item-row{
-  display:flex;gap:8px;align-items:stretch;margin:7px 0
-}
 .history-item{
-  display:block;flex:1;min-width:0;text-align:left;margin:0;background:#10263b;
+  display:block;width:100%;text-align:left;margin:7px 0;background:#10263b;
   border-color:#24516e;overflow-wrap:anywhere
 }
 .history-item.active{border-color:#00d5ff;background:#16415b}
-.history-rename{
-  flex:0 0 auto;align-self:stretch;background:#263d52;border-color:#54738b;
-  padding:8px 11px;font-size:13px
-}
 .history-item-title{font-weight:bold;line-height:1.4}
 .history-item-meta{display:block;color:#9db9cc;font-size:11px;margin-top:5px;font-weight:normal}
+.history-entry{margin:9px 0;padding:8px;border:1px solid #173b55;border-radius:11px;background:#0d2032}
+.history-entry .history-item{margin:0;border-color:#24516e}
+.history-actions{display:flex;gap:8px;margin-top:7px}
+.history-actions button{flex:1;min-width:0;padding:8px 10px;font-size:12px}
+.history-rename{background:#174767;border-color:#2878a5}
+.history-delete{background:#48252b;border-color:#8c3c3c}
+.history-delete:hover{background:#67313a}
 .memory-card{
   background:#10263b;border:1px solid #24516e;border-radius:11px;
   padding:13px;margin:10px 0
@@ -415,26 +415,6 @@ async function loadSession(sessionId){
   }
 }
 
-function renameSession(sessionId){
-  const session = sessions.find(item => item.id === sessionId);
-  if(!session)return;
-
-  const currentTitle = session.title || "नई चैट";
-  const enteredTitle = window.prompt("इस चैट का नया नाम लिखें:",currentTitle);
-  if(enteredTitle === null)return;
-
-  const cleanTitle = enteredTitle.replace(/\s+/g," ").trim();
-  if(!cleanTitle){
-    alert("चैट का नाम खाली नहीं हो सकता।");
-    return;
-  }
-
-  session.title = cleanTitle.slice(0,60);
-  session.isUntitled = false;
-  saveSessions();
-  renderHistory();
-}
-
 function renderHistory(){
   historyList.innerHTML = "";
 
@@ -447,13 +427,13 @@ function renderHistory(){
 
   const sorted = sessions.slice().sort((a,b)=>(b.updatedAt || 0)-(a.updatedAt || 0));
   sorted.forEach(session=>{
-    const row = document.createElement("div");
-    row.className = "history-item-row";
+    const entry = document.createElement("div");
+    entry.className = "history-entry";
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "history-item";
-    if(session.id === currentSessionId)button.classList.add("active");
+    const openButton = document.createElement("button");
+    openButton.type = "button";
+    openButton.className = "history-item";
+    if(session.id === currentSessionId)openButton.classList.add("active");
 
     const title = document.createElement("div");
     title.className = "history-item-title";
@@ -463,24 +443,113 @@ function renderHistory(){
     meta.className = "history-item-meta";
     meta.textContent = formatSessionDate(session.updatedAt);
 
-    button.appendChild(title);
-    button.appendChild(meta);
-    button.addEventListener("click",()=>loadSession(session.id));
+    openButton.appendChild(title);
+    openButton.appendChild(meta);
+    openButton.addEventListener("click",()=>loadSession(session.id));
+
+    const actions = document.createElement("div");
+    actions.className = "history-actions";
 
     const renameButton = document.createElement("button");
     renameButton.type = "button";
     renameButton.className = "history-rename";
     renameButton.textContent = "✏️ Rename";
-    renameButton.setAttribute("aria-label","Rename chat: " + (session.title || "नई चैट"));
-    renameButton.addEventListener("click",event=>{
-      event.stopPropagation();
-      renameSession(session.id);
-    });
+    renameButton.addEventListener("click",()=>renameSession(session));
 
-    row.appendChild(button);
-    row.appendChild(renameButton);
-    historyList.appendChild(row);
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "history-delete";
+    deleteButton.textContent = "🗑️ Delete";
+    deleteButton.addEventListener("click",()=>deleteSession(session,deleteButton));
+
+    actions.appendChild(renameButton);
+    actions.appendChild(deleteButton);
+    entry.appendChild(openButton);
+    entry.appendChild(actions);
+    historyList.appendChild(entry);
   });
+}
+
+function renameSession(session){
+  const currentTitle = session.title || "नई चैट";
+  const enteredTitle = prompt("इस चैट का नया नाम लिखें:",currentTitle);
+  if(enteredTitle === null)return;
+
+  const cleanTitle = String(enteredTitle).replace(/\s+/g," ").trim();
+  if(!cleanTitle){
+    alert("चैट का नाम खाली नहीं हो सकता।");
+    return;
+  }
+
+  session.title = cleanTitle.slice(0,60);
+  session.isUntitled = false;
+  saveSessions();
+  renderHistory();
+}
+
+async function deleteSession(session,deleteButton){
+  if(isSending){
+    alert("पहले चल रही चैट पूरी होने दें।");
+    return;
+  }
+
+  const title = session.title || "यह चैट";
+  if(!confirm('क्या आप "' + title + '" को हमेशा के लिए Delete करना चाहते हैं? यह Database से भी हटेगी।'))return;
+
+  deleteButton.disabled = true;
+  deleteButton.textContent = "Deleting...";
+
+  try{
+    const response = await fetch(API_URL,{
+      method:"POST",
+      headers:authHeaders(),
+      body:JSON.stringify({
+        action:"chat_delete",
+        session_id:session.id
+      })
+    });
+    const data = await response.json();
+
+    if(response.status === 401){
+      showLogin("Session समाप्त हो गया है। दोबारा Login करें।");
+      return;
+    }
+    if(!response.ok || !data.success){
+      throw new Error(data.error || "Chat Delete नहीं हुई।");
+    }
+
+    const wasCurrent = session.id === currentSessionId;
+    sessions = sessions.filter(item=>item.id !== session.id);
+
+    if(wasCurrent){
+      let nextSession = sessions.slice().sort((a,b)=>(b.updatedAt || 0)-(a.updatedAt || 0))[0];
+      if(!nextSession){
+        nextSession = {
+          id:createSessionId(),
+          title:"नई चैट",
+          isUntitled:true,
+          updatedAt:Date.now()
+        };
+        sessions.push(nextSession);
+      }
+      currentSessionId = nextSession.id;
+    }
+
+    saveSessions();
+    renderHistory();
+
+    if(wasCurrent){
+      await loadSession(currentSessionId);
+    }
+
+    alert("चैट सफलतापूर्वक Delete हो गई।");
+
+  }catch(error){
+    alert("Chat Delete नहीं हुई: " + (error.message || "कनेक्शन में समस्या आई।"));
+  }finally{
+    deleteButton.disabled = false;
+    deleteButton.textContent = "🗑️ Delete";
+  }
 }
 
 function newChat(){
