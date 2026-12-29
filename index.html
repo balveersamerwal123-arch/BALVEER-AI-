@@ -116,6 +116,14 @@ input:focus,select:focus{border-color:#00d5ff}
 #voiceInputButton.listening{background:#7a2e35;border-color:#d85a66}
 #voiceReplyButton.voice-on{background:#075b49;border-color:#00a982}
 .voice-status{padding:0 15px 10px;background:#10263b;color:#9db9cc;font-size:12px;line-height:1.5;min-height:22px}
+#imageUploadButton{background:#174767;border-color:#2878a5;white-space:nowrap}
+.image-preview-panel{display:none;padding:10px 15px;background:#10263b;border-top:1px solid #16466a;gap:10px;align-items:center}
+.image-preview-panel.show{display:flex}
+.image-preview-panel img{width:68px;height:68px;object-fit:cover;border-radius:9px;border:1px solid #286184}
+.image-preview-info{flex:1;min-width:0;color:#c4d8e6;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.image-preview-info strong{display:block;color:#00d5ff}
+#removeImageButton{background:#48252b;border-color:#8c3c3c;padding:8px 10px}
+.image-upload-note{padding:0 15px 10px;background:#10263b;color:#7795aa;font-size:11px;line-height:1.5}
 footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
 @media(max-width:600px){
   body{padding:0}
@@ -211,14 +219,26 @@ footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
     <input id="messageInput" type="text"
       placeholder="BALVEER AI से कुछ पूछें..."
       autocomplete="off" required>
+    <input id="imageFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <button id="imageUploadButton" type="button" aria-label="तस्वीर अपलोड करें" title="तस्वीर अपलोड करें">📷</button>
     <button id="voiceInputButton" type="button" aria-label="आवाज़ से सवाल बोलें">🎙️</button>
     <button id="sendButton" type="submit">Send ➤</button>
   </form>
+  <div id="imagePreviewPanel" class="image-preview-panel" aria-live="polite">
+    <img id="imagePreview" alt="अपलोड की जाने वाली तस्वीर का पूर्वावलोकन">
+    <div class="image-preview-info">
+      <strong>तस्वीर तैयार है</strong>
+      <span id="imagePreviewName"></span>
+      <div id="imageUploadStatus">अब तस्वीर के बारे में सवाल लिखकर Send दबाएँ।</div>
+    </div>
+    <button id="removeImageButton" type="button">हटाएँ</button>
+  </div>
+  <div class="image-upload-note">तस्वीर Cloudflare AI को समझने के लिए भेजी जाएगी। BALVEER AI इसे अपने D1 Chat Database में सेव नहीं करता; केवल सवाल और जवाब सेव होते हैं। JPG, PNG या WEBP तस्वीर चुनें।</div>
   <div id="voiceStatus" class="voice-status" aria-live="polite">🎙️ बोलकर सवाल पूछने के लिए Mic दबाएँ। आवाज़ में जवाब पाने के लिए Voice Reply चालू करें। Mic की अनुमति देने से पहले ब्राउज़र की Voice Privacy सूचना पढ़ें।</div>
 
 </section>
 
-<footer>BALVEER AI • LOGIN SECURITY • CHAT HISTORY • SMART MEMORY • VOICE</footer>
+<footer>BALVEER AI • LOGIN SECURITY • CHAT HISTORY • SMART MEMORY • VOICE • IMAGE AI</footer>
 </main>
 
 <script>
@@ -243,6 +263,13 @@ const sendButton = document.getElementById("sendButton");
 const voiceInputButton = document.getElementById("voiceInputButton");
 const voiceReplyButton = document.getElementById("voiceReplyButton");
 const voiceStatus = document.getElementById("voiceStatus");
+const imageUploadButton = document.getElementById("imageUploadButton");
+const imageFileInput = document.getElementById("imageFileInput");
+const imagePreviewPanel = document.getElementById("imagePreviewPanel");
+const imagePreview = document.getElementById("imagePreview");
+const imagePreviewName = document.getElementById("imagePreviewName");
+const imageUploadStatus = document.getElementById("imageUploadStatus");
+const removeImageButton = document.getElementById("removeImageButton");
 const statusText = document.getElementById("connectionStatus");
 const historyPanel = document.getElementById("historyPanel");
 const historyList = document.getElementById("historyList");
@@ -268,6 +295,7 @@ let voiceReplyEnabled = false;
 let recognition = null;
 let isListening = false;
 let micPrivacyAccepted = false;
+let pendingImage = null;
 
 const CATEGORY_NAMES = {
   general:"सामान्य",
@@ -882,6 +910,180 @@ async function sendMessage(message){
 }
 
 // ------------------------------
+// IMAGE UNDERSTANDING (CLOUDFLARE WORKER)
+// ------------------------------
+
+function blobToDataUrl(blob){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>resolve(String(reader.result || ""));
+    reader.onerror = ()=>reject(new Error("तस्वीर पढ़ी नहीं जा सकी।"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function prepareImageFile(file){
+  const allowedTypes = ["image/jpeg","image/png","image/webp"];
+  if(!allowedTypes.includes(file.type)){
+    throw new Error("कृपया JPG, PNG या WEBP तस्वीर चुनें। iPhone की HEIC तस्वीर हो तो पहले JPEG में बदलें या Screenshot चुनें।");
+  }
+  if(file.size > 15 * 1024 * 1024){
+    throw new Error("तस्वीर 15 MB से बड़ी है। कृपया छोटी तस्वीर चुनें।");
+  }
+
+  let bitmap;
+  try{
+    if(typeof createImageBitmap === "function"){
+      bitmap = await createImageBitmap(file);
+    }else{
+      bitmap = await new Promise((resolve,reject)=>{
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = ()=>{URL.revokeObjectURL(objectUrl);resolve(img);};
+        img.onerror = ()=>{URL.revokeObjectURL(objectUrl);reject(new Error("तस्वीर खुल नहीं सकी।"));};
+        img.src = objectUrl;
+      });
+    }
+
+    let scale = Math.min(1, 1600 / Math.max(bitmap.width,bitmap.height));
+    let blob = null;
+    for(let attempt=0; attempt<5; attempt++){
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1,Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1,Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      if(!context)throw new Error("तस्वीर तैयार नहीं हो पाई।");
+      context.fillStyle = "#ffffff";
+      context.fillRect(0,0,canvas.width,canvas.height);
+      context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      const quality = [0.82,0.74,0.66,0.58,0.52][attempt];
+      blob = await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
+      if(blob && blob.size <= 2_850_000)break;
+      scale *= 0.78;
+    }
+    if(!blob || blob.size > 2_850_000){
+      throw new Error("तस्वीर छोटी नहीं हो सकी। कृपया कम आकार की तस्वीर चुनें।");
+    }
+    return await blobToDataUrl(blob);
+  }finally{
+    if(bitmap && typeof bitmap.close === "function")bitmap.close();
+  }
+}
+
+function clearPendingImage(){
+  pendingImage = null;
+  imageFileInput.value = "";
+  imagePreview.removeAttribute("src");
+  imagePreviewName.textContent = "";
+  imagePreviewPanel.classList.remove("show");
+  imageUploadStatus.textContent = "अब तस्वीर के बारे में सवाल लिखकर Send दबाएँ।";
+  input.placeholder = "BALVEER AI से कुछ पूछें...";
+}
+
+imageUploadButton.addEventListener("click",()=>{
+  if(isSending)return;
+  imageFileInput.click();
+});
+
+imageFileInput.addEventListener("change",async()=>{
+  const file = imageFileInput.files && imageFileInput.files[0];
+  if(!file)return;
+  imageUploadButton.disabled = true;
+  imageUploadStatus.textContent = "तस्वीर तैयार की जा रही है...";
+  imagePreviewPanel.classList.add("show");
+  try{
+    const dataUrl = await prepareImageFile(file);
+    pendingImage = {dataUrl,name:file.name || "अपलोड की गई तस्वीर"};
+    imagePreview.src = dataUrl;
+    imagePreviewName.textContent = pendingImage.name;
+    imageUploadStatus.textContent = "तस्वीर तैयार है। सवाल लिखें और Send दबाएँ।";
+    input.placeholder = "इस तस्वीर के बारे में क्या जानना चाहते हैं?";
+    if(!input.value.trim())input.value = "इस तस्वीर में क्या दिखाई दे रहा है?";
+    input.focus();
+  }catch(error){
+    clearPendingImage();
+    imageUploadStatus.textContent = error.message || "तस्वीर तैयार नहीं हो सकी।";
+    alert(error.message || "तस्वीर तैयार नहीं हो सकी।");
+  }finally{
+    imageUploadButton.disabled = false;
+  }
+});
+
+removeImageButton.addEventListener("click",clearPendingImage);
+
+async function sendImageQuestion(question){
+  if(isSending || !currentSessionId || !pendingImage)return;
+  const selectedImage = pendingImage;
+  const cleanQuestion = String(question || "इस तस्वीर में क्या दिखाई दे रहा है?").trim();
+  isSending = true;
+  sendButton.disabled = true;
+  input.disabled = true;
+  imageUploadButton.disabled = true;
+  voiceInputButton.disabled = true;
+  sendButton.textContent = "WAIT...";
+
+  addMessage("📷 तस्वीर: " + selectedImage.name + "\n" + cleanQuestion,"user");
+  const loadingMessage = addMessage("BALVEER AI तस्वीर समझ रहा है...","ai");
+  updateSessionTitle("तस्वीर: " + cleanQuestion);
+  renderHistory();
+  imageUploadStatus.textContent = "तस्वीर Cloudflare AI को भेजी जा रही है...";
+
+  let success = false;
+  try{
+    const response = await fetch(API_URL,{
+      method:"POST",
+      headers:authHeaders(),
+      body:JSON.stringify({
+        action:"image_analyze",
+        image:selectedImage.dataUrl,
+        question:cleanQuestion,
+        session_id:currentSessionId
+      })
+    });
+    const data = await response.json();
+    if(response.status === 401){
+      showLogin("Session समाप्त हो गया है। दोबारा Login करें।");
+      return;
+    }
+    if(!response.ok || !data.success){
+      throw new Error(data.error || "तस्वीर का विश्लेषण नहीं हो पाया।");
+    }
+    const reply = data.reply || data.answer || "";
+    if(!String(reply).trim())throw new Error("Image AI ने खाली जवाब भेजा।");
+    loadingMessage.textContent = reply;
+    loadingMessage.className = "message ai";
+    speakReply(reply);
+    statusText.innerHTML = data.history_saved
+      ? "● <span>ONLINE — IMAGE CHAT SAVED</span>"
+      : "● ONLINE — IMAGE ANSWER NOT SAVED";
+    if(!data.history_saved){
+      const warning = document.createElement("div");
+      warning.className = "notice";
+      warning.textContent = "तस्वीर का जवाब मिला, लेकिन Chat History सेव नहीं हुई।";
+      chat.appendChild(warning);
+    }
+    success = true;
+    saveSessions();
+    renderHistory();
+  }catch(error){
+    loadingMessage.textContent = "तस्वीर समझने में समस्या: " + (error.message || "कृपया दोबारा कोशिश करें।");
+    loadingMessage.className = "message ai error";
+    imageUploadStatus.textContent = "तस्वीर भेजी नहीं जा सकी। फिर से Send दबाकर कोशिश करें।";
+    input.value = cleanQuestion;
+  }finally{
+    isSending = false;
+    sendButton.disabled = false;
+    input.disabled = false;
+    imageUploadButton.disabled = false;
+    voiceInputButton.disabled = false;
+    sendButton.textContent = "Send ➤";
+    if(success)clearPendingImage();
+    input.focus();
+    chat.scrollTop = chat.scrollHeight;
+  }
+}
+
+// ------------------------------
 // FREE BROWSER VOICE FEATURES
 // ------------------------------
 
@@ -1005,7 +1207,11 @@ form.addEventListener("submit",function(event){
   const message = input.value.trim();
   if(!message || isSending)return;
   input.value = "";
-  sendMessage(message);
+  if(pendingImage){
+    sendImageQuestion(message);
+  }else{
+    sendMessage(message);
+  }
 });
 
 // ------------------------------
