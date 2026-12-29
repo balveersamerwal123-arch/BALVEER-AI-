@@ -72,6 +72,8 @@ input:focus,select:focus{border-color:#00d5ff}
 .history-actions{display:flex;gap:8px;margin-top:7px}
 .history-actions button{flex:1;min-width:0;padding:8px 10px;font-size:12px}
 .history-rename{background:#174767;border-color:#2878a5}
+.history-pin{background:#4a3d16;border-color:#927326}
+.history-pin:hover{background:#66531d}
 .history-delete{background:#48252b;border-color:#8c3c3c}
 .history-delete:hover{background:#67313a}
 .history-search{display:flex;gap:8px;margin:0 0 10px}
@@ -458,6 +460,12 @@ async function loadSession(sessionId){
   }
 }
 
+function togglePinSession(session){
+  session.isPinned = !session.isPinned;
+  saveSessions();
+  renderHistory();
+}
+
 function renderHistory(){
   historyList.innerHTML = "";
 
@@ -468,7 +476,10 @@ function renderHistory(){
     return;
   }
 
-  const sorted = sessions.slice().sort((a,b)=>(b.updatedAt || 0)-(a.updatedAt || 0));
+  const sorted = sessions.slice().sort((a,b)=>{
+    const pinOrder = Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned));
+    return pinOrder || ((b.updatedAt || 0) - (a.updatedAt || 0));
+  });
   sorted.forEach(session=>{
     const entry = document.createElement("div");
     entry.className = "history-entry";
@@ -480,7 +491,7 @@ function renderHistory(){
 
     const title = document.createElement("div");
     title.className = "history-item-title";
-    title.textContent = session.title || "नई चैट";
+    title.textContent = (session.isPinned ? "📌 " : "") + (session.title || "नई चैट");
 
     const meta = document.createElement("small");
     meta.className = "history-item-meta";
@@ -492,6 +503,13 @@ function renderHistory(){
 
     const actions = document.createElement("div");
     actions.className = "history-actions";
+
+    const pinButton = document.createElement("button");
+    pinButton.type = "button";
+    pinButton.className = "history-pin";
+    pinButton.textContent = session.isPinned ? "📌 Unpin" : "📌 Pin";
+    pinButton.setAttribute("aria-label", session.isPinned ? "Unpin chat" : "Pin chat");
+    pinButton.addEventListener("click",()=>togglePinSession(session));
 
     const renameButton = document.createElement("button");
     renameButton.type = "button";
@@ -505,6 +523,7 @@ function renderHistory(){
     deleteButton.textContent = "🗑️ Delete";
     deleteButton.addEventListener("click",()=>deleteSession(session,deleteButton));
 
+    actions.appendChild(pinButton);
     actions.appendChild(renameButton);
     actions.appendChild(deleteButton);
     entry.appendChild(openButton);
