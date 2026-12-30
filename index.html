@@ -54,11 +54,11 @@ input:focus,select:focus{border-color:#00d5ff}
   border-bottom:1px solid #16466a
 }
 #logoutButton{margin-left:auto;border-color:#8c3c3c;background:#48252b}
-#historyPanel,#memoryPanel,#webSearchPanel{
+#historyPanel,#memoryPanel{
   display:none;padding:14px 16px;background:#091827;
   border-bottom:1px solid #16466a
 }
-#historyPanel.show,#memoryPanel.show,#webSearchPanel.show{display:block}
+#historyPanel.show,#memoryPanel.show{display:block}
 .web-search-title{color:#00d5ff;font-weight:bold;margin-bottom:10px}
 .web-search-form{display:flex;gap:8px;align-items:center}
 .web-search-form input{flex:1;min-width:0}
@@ -179,7 +179,7 @@ footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
     <button id="historyButton" type="button">◷ Chat History</button>
     <button id="exportChatButton" type="button" title="वर्तमान बातचीत को TXT फाइल में डाउनलोड करें" aria-label="वर्तमान चैट डाउनलोड करें">⬇️ Export Chat</button>
     <button id="exportAllChatsButton" type="button" title="सभी सेव की गई चैट ZIP फाइल में डाउनलोड करें" aria-label="सभी चैट डाउनलोड करें">📦 Export All Chats</button>
-    <button id="webSearchButton" type="button">🌐 Google Search</button>
+    <span class="web-search-title" style="align-self:center;padding:8px 10px">🌐 AI Web Search: Auto</span>
     <button id="voiceReplyButton" type="button" aria-pressed="false">🔊 Voice Reply: Off</button>
     <button id="memoryButton" type="button">🧠 Memory</button>
     <button id="clearChatButton" type="button">Clear Screen</button>
@@ -196,20 +196,6 @@ footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
     <div id="chatSearchMessage" class="history-search-message" aria-live="polite"></div>
     <div id="chatSearchResults"></div>
     <div id="historyList"></div>
-  </section>
-
-  <section id="webSearchPanel">
-    <div class="web-search-title">🌐 मुफ़्त Google Search</div>
-    <form class="web-search-form" id="webSearchForm"
-      action="https://www.google.com/search" method="get" target="_blank"
-      rel="noopener noreferrer">
-      <input id="webSearchInput" type="search" name="q" maxlength="200"
-        placeholder="Google पर कुछ भी खोजें..." autocomplete="off" required>
-      <button type="submit">खोजें ↗</button>
-    </form>
-    <div class="web-search-note">
-      खोज के परिणाम Google के नए टैब में खुलेंगे। यह मुफ़्त मैनुअल सर्च है; BALVEER AI अभी Google के परिणाम अपने-आप नहीं पढ़ता।
-    </div>
   </section>
 
   <section id="memoryPanel">
@@ -260,7 +246,7 @@ footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
 
 </section>
 
-<footer>BALVEER AI • LOGIN SECURITY • CHAT HISTORY • CHAT EXPORT • SMART MEMORY • VOICE • IMAGE AI • FILES</footer>
+<footer>BALVEER AI • LOGIN SECURITY • CHAT HISTORY • CHAT EXPORT • SMART MEMORY • AI WEB SEARCH • VOICE • IMAGE AI • FILES</footer>
 </main>
 
 <script>
@@ -301,9 +287,6 @@ const removeDocumentButton = document.getElementById("removeDocumentButton");
 const statusText = document.getElementById("connectionStatus");
 const historyPanel = document.getElementById("historyPanel");
 const historyList = document.getElementById("historyList");
-const webSearchPanel = document.getElementById("webSearchPanel");
-const webSearchButton = document.getElementById("webSearchButton");
-const webSearchInput = document.getElementById("webSearchInput");
 const chatSearchInput = document.getElementById("chatSearchInput");
 const chatSearchButton = document.getElementById("chatSearchButton");
 const chatSearchMessage = document.getElementById("chatSearchMessage");
@@ -2093,23 +2076,13 @@ document.getElementById("exportAllChatsButton").addEventListener("click",exportA
 document.getElementById("historyButton").addEventListener("click",()=>{
   historyPanel.classList.toggle("show");
   memoryPanel.classList.remove("show");
-  webSearchPanel.classList.remove("show");
   renderHistory();
-});
-
-webSearchButton.addEventListener("click",()=>{
-  const opening = !webSearchPanel.classList.contains("show");
-  webSearchPanel.classList.toggle("show");
-  historyPanel.classList.remove("show");
-  memoryPanel.classList.remove("show");
-  if(opening)webSearchInput.focus();
 });
 
 memoryButton.addEventListener("click",()=>{
   const opening = !memoryPanel.classList.contains("show");
   memoryPanel.classList.toggle("show");
   historyPanel.classList.remove("show");
-  webSearchPanel.classList.remove("show");
 
   if(opening)loadMemories();
 });
@@ -2151,7 +2124,6 @@ document.getElementById("logoutButton").addEventListener("click",async()=>{
   if(pendingDocument)clearPendingDocument();
   historyPanel.classList.remove("show");
   memoryPanel.classList.remove("show");
-  webSearchPanel.classList.remove("show");
   chat.innerHTML = "";
   showLogin(serverLogoutConfirmed || !tokenBeforeLogout
     ? "आप Logout हो गए हैं।"
