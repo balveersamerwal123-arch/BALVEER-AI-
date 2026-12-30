@@ -2122,12 +2122,24 @@ document.getElementById("clearChatButton").addEventListener("click",()=>{
   showGreeting("स्क्रीन साफ हो गई है। नया सवाल पूछिए।");
 });
 
-document.getElementById("logoutButton").addEventListener("click",()=>{
+document.getElementById("logoutButton").addEventListener("click",async()=>{
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
   if(isListening && recognition)recognition.stop();
   if(isSending){
     alert("पहले चल रही चैट पूरी होने दें।");
     return;
+  }
+  const tokenBeforeLogout = getToken();
+  try{
+    if(tokenBeforeLogout){
+      await fetch(API_URL,{
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer " + tokenBeforeLogout},
+        body:JSON.stringify({action:"logout"})
+      });
+    }
+  }catch(error){
+    console.warn("Server logout request failed; local token will still be cleared.");
   }
   removeToken();
   if(pendingImage)clearPendingImage();
