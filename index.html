@@ -2130,13 +2130,18 @@ document.getElementById("logoutButton").addEventListener("click",async()=>{
     return;
   }
   const tokenBeforeLogout = getToken();
+  let serverLogoutConfirmed = false;
   try{
     if(tokenBeforeLogout){
-      await fetch(API_URL,{
+      const logoutResponse = await fetch(API_URL,{
         method:"POST",
         headers:{"Content-Type":"application/json","Authorization":"Bearer " + tokenBeforeLogout},
         body:JSON.stringify({action:"logout"})
       });
+      if(logoutResponse.ok){
+        const logoutData = await logoutResponse.json().catch(()=>null);
+        serverLogoutConfirmed = Boolean(logoutData && logoutData.success);
+      }
     }
   }catch(error){
     console.warn("Server logout request failed; local token will still be cleared.");
@@ -2148,7 +2153,9 @@ document.getElementById("logoutButton").addEventListener("click",async()=>{
   memoryPanel.classList.remove("show");
   webSearchPanel.classList.remove("show");
   chat.innerHTML = "";
-  showLogin("आप Logout हो गए हैं।");
+  showLogin(serverLogoutConfirmed || !tokenBeforeLogout
+    ? "आप Logout हो गए हैं।"
+    : "इस डिवाइस से Logout हो गए हैं। Server पर session revoke होने की पुष्टि नहीं मिली।");
 });
 
 async function startApp(){
