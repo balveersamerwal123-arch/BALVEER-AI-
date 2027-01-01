@@ -90,6 +90,24 @@ body{background:#f5f7fc;background-image:radial-gradient(ellipse at 75% 5%,#dce6
  .bubble{padding:12px 14px}
 }
 
+
+body.balveer-dark{background:#0b1226!important;color:#e8edff!important;background-image:radial-gradient(ellipse at 75% 5%,#1b2c58 0,transparent 34%),radial-gradient(ellipse at 15% 90%,#261c39 0,transparent 30%)!important}
+body.balveer-dark .main{background:linear-gradient(180deg,#111a33e8,#0d152bf2)!important}
+body.balveer-dark .topbar{background:#101a33d9!important;border-color:#273456!important}
+body.balveer-dark .top-left{color:#e7edff!important}
+body.balveer-dark .iconbtn,body.balveer-dark .composer{background:#172341!important;border-color:#304064!important;color:#e7edff!important}
+body.balveer-dark .composer{box-shadow:0 14px 42px #0004!important}
+body.balveer-dark .entry textarea{color:#f2f5ff!important}
+body.balveer-dark .entry textarea::placeholder{color:#9aa8c9!important}
+body.balveer-dark .mini{background:#202e50!important;border-color:#344568!important;color:#dce5ff!important}
+body.balveer-dark .bubble{background:#182442!important;border-color:#2d3b5c!important;color:#edf2ff!important}
+body.balveer-dark .message.user .bubble{background:#29213a!important;border-color:#4a3655!important}
+body.balveer-dark .welcome h1{background:linear-gradient(100deg,#e5eaff,#a9bbff 60%,#e2b8dc);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.balveer-dark .welcome p,body.balveer-dark .hint{color:#9eaccb!important}
+body.balveer-dark #settingsPanel section,body.balveer-dark #memoryPanel section{background:#141f3a!important;border-color:#344568!important;color:#e9efff!important}
+body.balveer-dark #settingsPanel section div,body.balveer-dark #memoryPanel section div{color:inherit}
+body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{background:#1c2b4b!important;border-color:#3a4d73!important;color:#eef3ff!important}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" defer></script>
@@ -103,7 +121,7 @@ body{background:#f5f7fc;background-image:radial-gradient(ellipse at 75% 5%,#dce6
   <button class="sidebtn" id="memoryBtn">✦　Smart Memory</button>
   <div class="side-label">Recent chats</div>
   <div class="history" id="history"></div>
-  <div class="profile">●　BALVEER AI Assistant<br><small>Personal AI workspace</small></div>
+  <button class="profile" id="profileBtn" type="button" style="width:100%;text-align:left;background:transparent;border-left:0;border-right:0;border-bottom:0;cursor:pointer">●　<span id="profileNameLabel">BALVEER AI Assistant</span><br><small>Profile & Settings　⚙</small></button>
  </aside>
  <div class="overlay" id="overlay"></div>
  <main class="main">
@@ -134,6 +152,35 @@ body{background:#f5f7fc;background-image:radial-gradient(ellipse at 75% 5%,#dce6
    <div class="hint">BALVEER AI जवाबों में गलती हो सकती है — ज़रूरी जानकारी जाँच लें।</div>
   </div>
  </main>
+</div>
+
+<div id="settingsPanel" style="display:none;position:fixed;inset:0;z-index:19;background:#08122b88;backdrop-filter:blur(5px);padding:18px;align-items:center;justify-content:center">
+ <section style="width:min(100%,540px);max-height:85vh;overflow:auto;background:#fff;border:1px solid #e4e9f4;border-radius:24px;padding:22px;box-shadow:0 28px 90px #050b1f55">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+   <div><div style="font-size:20px;font-weight:800;color:#14234d">Profile & Settings</div><div style="font-size:13px;color:#7d89a5;margin-top:4px">अपनी BALVEER AI स्क्रीन सेट करें</div></div>
+   <button class="iconbtn" id="settingsClose" type="button" aria-label="Close">✕</button>
+  </div>
+  <div style="display:grid;gap:14px;margin-top:20px">
+   <label style="display:grid;gap:7px;font-size:13px;color:#53617e;font-weight:650">Profile नाम
+    <input id="profileNameInput" maxlength="40" placeholder="BALVEER AI Assistant" style="width:100%;padding:12px 13px;border:1px solid #dfe5f0;border-radius:12px;font:inherit;color:#18213c">
+   </label>
+   <label style="display:grid;gap:7px;font-size:13px;color:#53617e;font-weight:650">भाषा
+    <select id="languageSetting" style="width:100%;padding:12px 13px;border:1px solid #dfe5f0;border-radius:12px;background:#fff;font:inherit;color:#18213c">
+     <option value="hi">हिंदी</option><option value="en">English</option>
+    </select>
+   </label>
+   <label style="display:grid;gap:7px;font-size:13px;color:#53617e;font-weight:650">Appearance
+    <select id="themeSetting" style="width:100%;padding:12px 13px;border:1px solid #dfe5f0;border-radius:12px;background:#fff;font:inherit;color:#18213c">
+     <option value="light">Light</option><option value="dark">Dark</option>
+    </select>
+   </label>
+   <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+    <button class="mini" id="settingsCancel" type="button">Cancel</button>
+    <button class="mini" id="settingsSave" type="button" style="background:#243f8c;color:white;padding:9px 16px">Save Settings</button>
+   </div>
+   <div id="settingsStatus" role="status" style="font-size:12px;color:#71809d"></div>
+  </div>
+ </section>
 </div>
 
 <div id="memoryPanel" style="display:none;position:fixed;inset:0;z-index:18;background:#08122b88;backdrop-filter:blur(5px);padding:18px;align-items:center;justify-content:center">
@@ -348,6 +395,43 @@ $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.pr
 $("cameraBtn").onclick=()=>$("cameraInput").click();$("photoBtn").onclick=()=>$("fileInput").click();$("filesBtn").onclick=()=>$("fileInput").click();
 function pickFiles(files){selectedFiles=[...selectedFiles,...Array.from(files)];showFiles()}
 $("fileInput").onchange=e=>pickFiles(e.target.files);$("cameraInput").onchange=e=>pickFiles(e.target.files);
+const profileDefaults={name:"BALVEER AI Assistant",language:"hi",theme:"light"};
+function readProfileSettings(){
+ try{return {...profileDefaults,...JSON.parse(localStorage.getItem("balveer_profile_settings_v1")||"{}")};}
+ catch(e){return {...profileDefaults};}
+}
+function applyProfileSettings(settings){
+ const name=String(settings.name||profileDefaults.name).trim().slice(0,40)||profileDefaults.name;
+ $("profileNameLabel").textContent=name;
+ document.body.classList.toggle("balveer-dark",settings.theme==="dark");
+ document.documentElement.lang=settings.language==="en"?"en":"hi";
+}
+function openSettings(){
+ const settings=readProfileSettings();
+ $("profileNameInput").value=settings.name;
+ $("languageSetting").value=settings.language;
+ $("themeSetting").value=settings.theme;
+ $("settingsStatus").textContent="";
+ $("settingsPanel").style.display="flex";
+ closeMenu();
+}
+function closeSettings(){$("settingsPanel").style.display="none";}
+$("profileBtn").onclick=openSettings;
+$("settingsClose").onclick=closeSettings;
+$("settingsCancel").onclick=closeSettings;
+$("settingsPanel").onclick=e=>{if(e.target===$("settingsPanel"))closeSettings();};
+$("settingsSave").onclick=()=>{
+ const settings={
+  name:$("profileNameInput").value.trim().slice(0,40)||profileDefaults.name,
+  language:$("languageSetting").value==="en"?"en":"hi",
+  theme:$("themeSetting").value==="dark"?"dark":"light"
+ };
+ localStorage.setItem("balveer_profile_settings_v1",JSON.stringify(settings));
+ applyProfileSettings(settings);
+ $("settingsStatus").textContent="Settings सेव हो गई हैं।";
+};
+applyProfileSettings(readProfileSettings());
+
 function closeMemory(){ $("memoryPanel").style.display="none"; }
 function renderMemories(items){
  const list=$("memoryList");list.innerHTML="";
