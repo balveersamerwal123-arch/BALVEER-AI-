@@ -191,8 +191,12 @@ async function loadServerHistory(){
  }catch(err){console.warn("History load:",err.message);}
 }
 function currentChat(){
+ if(!currentId){
+  currentId="v7-"+crypto.randomUUID();
+  sessionStorage.setItem("balveer_v7_session",currentId);
+ }
  let c=chats.find(x=>x.id===currentId);
- if(!c){c={id:String(Date.now()),title:"New chat",messages:[]};chats.unshift(c);currentId=sessionStorage.getItem("balveer_v7_session")||("v7-"+crypto.randomUUID())}
+ if(!c){c={id:currentId,title:"New chat",messages:[]};chats.unshift(c);save();}
  return c;
 }
 function renderHistory(){
@@ -202,14 +206,21 @@ function renderHistory(){
   b.onclick=()=>loadChat(c.id);$("history").appendChild(b);
  });
 }
-function loadChat(id){
- currentId=id;$("messages").innerHTML="";const c=chats.find(x=>x.id===id);
- $("welcome").style.display=c.messages.length?"none":"block";
- c.messages.forEach(m=>addMessage(m.role,m.text,false));closeMenu();
+async function loadChat(id){
+ currentId=id;sessionStorage.setItem("balveer_v7_session",id);
+ $("messages").innerHTML="";$("welcome").style.display="block";
+ const c=chats.find(x=>x.id===id);
+ if(c&&c.messages.length){
+  $("welcome").style.display="none";
+  c.messages.forEach(m=>addMessage(m.role,m.text,false));
+ }else{
+  await loadServerHistory();
+ }
+ closeMenu();
 }
 function newChat(){
  currentId="v7-"+crypto.randomUUID();sessionStorage.setItem("balveer_v7_session",currentId);
- currentId=null;$("messages").innerHTML="";$("welcome").style.display="block";selectedFiles=[];showFiles();$("prompt").value="";closeMenu();
+ $("messages").innerHTML="";$("welcome").style.display="block";selectedFiles=[];showFiles();$("prompt").value="";closeMenu();
 }
 function addMessage(role,text,saveIt=true){
  $("welcome").style.display="none";
@@ -292,7 +303,32 @@ $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.pr
 $("cameraBtn").onclick=()=>$("cameraInput").click();$("photoBtn").onclick=()=>$("fileInput").click();$("filesBtn").onclick=()=>$("fileInput").click();
 function pickFiles(files){selectedFiles=[...selectedFiles,...Array.from(files)];showFiles()}
 $("fileInput").onchange=e=>pickFiles(e.target.files);$("cameraInput").onchange=e=>pickFiles(e.target.files);
-$("searchHistory").onclick=()=>{const q=prompt("Chat खोजें:");if(!q)return;[...$("history").children].forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q.toLowerCase())?"block":"none")};
+$("searchHistory").onclick=async()=>{
+ const q=prompt("अपनी पुरानी बातचीत में खोजें:");
+ if(!q||q.trim().length<2)return;
+ const btn=$("searchHistory");btn.disabled=true;btn.textContent="⌕　Searching…";
+ try{
+  const result=await api("?action=chat_search&q="+encodeURIComponent(q.trim()));
+  const matches=result.matches||[];
+  $("history").innerHTML="";
+  if(!matches.length){
+   const empty=document.createElement("div");empty.className="history-item";empty.textContent="कोई चैट नहीं मिली";$("history").appendChild(empty);
+  }else{
+   const seen=new Set();
+   matches.forEach(row=>{
+    if(seen.has(row.session_id))return;seen.add(row.session_id);
+    const b=document.createElement("button");b.className="history-item";
+    const snippet=String(row.user_message||row.ai_reply||"पुरानी बातचीत").replace(/\\s+/g," ").slice(0,38);
+    b.textContent="⌕　"+snippet;
+    b.title="पुरानी बातचीत खोलें";
+    b.onclick=()=>loadChat(row.session_id);
+    $("history").appendChild(b);
+   });
+  }
+  closeMenu();
+ }catch(err){alert("Chat search नहीं हो पाई: "+err.message);}
+ finally{btn.disabled=false;btn.textContent="⌕　Search chats";}
+};
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SpeechRecognition){
  const recognition=new SpeechRecognition();recognition.lang="hi-IN";recognition.interimResults=false;
