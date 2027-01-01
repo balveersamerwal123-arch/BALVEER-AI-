@@ -450,6 +450,146 @@ footer{color:#7f90b2!important;letter-spacing:.2px}
   #dashboard #sendButton{min-width:70px;height:44px}
 }
 
+
+/* V5 — minimalist conversational layout, inspired by modern AI chat apps */
+#dashboard{
+  display:block!important;
+  min-height:100vh!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  overflow:visible!important;
+  background:
+    radial-gradient(ellipse at 52% 28%,rgba(222,164,198,.10),transparent 34%),
+    linear-gradient(145deg,#071426 0%,#0a1a31 56%,#111b35 100%)!important;
+}
+#dashboard .ba-sidebar,#dashboard .toolbar,
+#dashboard #profilePanel,#dashboard #historyPanel,#dashboard #memoryPanel,
+#dashboard .ba-side-note{display:none!important}
+#dashboard .dashboard-main{
+  position:relative;
+  box-sizing:border-box;
+  width:100%;
+  min-height:100vh!important;
+  max-width:100%;
+  margin:0 auto;
+  padding:0 22px 28px!important;
+  display:flex;
+  flex-direction:column;
+  background:transparent!important;
+}
+#dashboard .dashboard-main:before{
+  content:"BALVEER AI";
+  display:block;
+  width:100%;
+  box-sizing:border-box;
+  padding:22px 10px 18px;
+  color:#f1edf7;
+  font-size:18px;
+  font-weight:800;
+  letter-spacing:.4px;
+  border-bottom:1px solid rgba(191,174,213,.12);
+}
+#dashboard .dashboard-main:after{
+  content:"आपका Smart AI साथी";
+  position:absolute;
+  top:25px;
+  right:34px;
+  color:#b9aec7;
+  font-size:12px;
+  letter-spacing:.2px;
+}
+#dashboard #chat{
+  flex:1;
+  width:min(100%,790px);
+  box-sizing:border-box;
+  min-height:55vh;
+  margin:0 auto;
+  padding:clamp(55px,13vh,145px) 12px 35px;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow-y:auto;
+  color:#eeeaf4;
+}
+#dashboard #chat:empty:before{
+  content:"नमस्ते, Balveer\\A आज मैं आपकी क्या मदद करूँ?";
+  display:block;
+  white-space:pre-line;
+  text-align:center;
+  color:#f1edf6;
+  font-size:clamp(26px,4vw,38px);
+  line-height:1.55;
+  font-weight:700;
+  letter-spacing:-.5px;
+}
+#dashboard #chat:empty:after{
+  content:"कुछ भी पूछें — मैं मदद के लिए तैयार हूँ।";
+  display:block;
+  margin-top:14px;
+  text-align:center;
+  color:#b8b2c5;
+  font-size:14px;
+  font-weight:400;
+}
+#dashboard .input-area{
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:min(100%,790px);
+  margin:0 auto;
+  padding:10px 12px 10px 18px;
+  border:1px solid rgba(226,174,205,.34)!important;
+  border-radius:25px!important;
+  background:rgba(20,32,54,.94)!important;
+  box-shadow:0 8px 36px rgba(0,0,0,.23),0 0 24px rgba(220,157,194,.07)!important;
+}
+#dashboard #messageInput{
+  flex:1;
+  min-width:0;
+  height:48px;
+  padding:0 5px!important;
+  border:0!important;
+  outline:0!important;
+  background:transparent!important;
+  color:#f8f5fa!important;
+  box-shadow:none!important;
+  font-size:16px!important;
+}
+#dashboard #messageInput::placeholder{color:#aaa9b9}
+#dashboard #imageUploadButton,#dashboard #documentUploadButton,
+#dashboard #voiceInputButton{display:none!important}
+#dashboard #sendButton{
+  display:grid;
+  place-items:center;
+  min-width:44px;
+  width:44px;
+  height:44px;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:linear-gradient(135deg,#f4b5d2,#d7a9ed)!important;
+  color:#1b1930!important;
+  font-size:0!important;
+  box-shadow:0 3px 16px rgba(226,161,202,.22)!important;
+}
+#dashboard #sendButton:after{content:"↑";font-size:25px;font-weight:800;line-height:1}
+#dashboard #sendButton:hover{filter:brightness(1.08)}
+#dashboard .image-preview-panel,#dashboard .file-preview-panel,
+#dashboard .image-upload-note{display:none!important}
+#dashboard .dashboard-main footer{display:none!important}
+#dashboard #chat>*{max-width:100%}
+@media(max-width:640px){
+  #dashboard .dashboard-main{padding:0 12px 16px!important}
+  #dashboard .dashboard-main:before{padding:17px 4px 14px;font-size:16px}
+  #dashboard .dashboard-main:after{top:20px;right:18px;font-size:10px}
+  #dashboard #chat{padding:clamp(55px,15vh,120px) 4px 25px}
+  #dashboard .input-area{padding:7px 8px 7px 14px;border-radius:22px!important}
+  #dashboard #messageInput{font-size:15px!important}
+}
+
 </style>
 </head>
 
