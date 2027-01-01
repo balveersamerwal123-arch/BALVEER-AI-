@@ -348,6 +348,108 @@ footer{color:#7f90b2!important;letter-spacing:.2px}
   .dashboard-main .input-area{border-radius:0}
 }
 
+
+/* V4 — clean chat-only interface in navy blue and soft pink */
+#dashboard{
+  display:block!important;
+  min-height:calc(100vh - 110px);
+  background:
+    radial-gradient(ellipse at 50% 12%,rgba(244,164,205,.10),transparent 38%),
+    linear-gradient(145deg,#061426 0%,#0a1b34 52%,#111b38 100%);
+  border:1px solid rgba(162,184,224,.12);
+  border-radius:22px;
+  overflow:hidden;
+}
+#dashboard .ba-sidebar,
+#dashboard .toolbar,
+#dashboard #profilePanel,
+#dashboard #historyPanel,
+#dashboard #memoryPanel,
+#dashboard .ba-side-note{display:none!important}
+#dashboard .dashboard-main{
+  width:min(100%,1050px);
+  min-height:calc(100vh - 110px);
+  margin:0 auto;
+  padding:24px clamp(14px,3vw,38px) 22px;
+  display:flex;
+  flex-direction:column;
+  background:transparent;
+}
+#dashboard #chat{
+  flex:1;
+  min-height:48vh;
+  padding:clamp(14px,3vw,34px) clamp(2px,2vw,20px);
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  overflow-y:auto;
+}
+#dashboard #chat:empty::before{
+  content:"नमस्ते! मैं BALVEER AI हूँ\\A आज मैं आपकी क्या मदद करूँ?";
+  white-space:pre-line;
+  display:block;
+  max-width:650px;
+  margin:clamp(55px,13vh,135px) auto 0;
+  text-align:center;
+  color:#f3eaf3;
+  font-size:clamp(25px,4.2vw,43px);
+  line-height:1.55;
+  font-weight:800;
+  letter-spacing:.1px;
+  text-shadow:0 0 28px rgba(239,166,204,.18);
+}
+#dashboard #chat:empty::first-line{color:#f4a9ce}
+#dashboard .input-area{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  max-width:900px;
+  margin:0 auto;
+  padding:10px 12px;
+  border:1px solid rgba(244,169,207,.55);
+  border-radius:22px;
+  background:linear-gradient(120deg,rgba(13,32,59,.98),rgba(30,31,64,.98));
+  box-shadow:0 0 0 4px rgba(239,165,205,.045),0 12px 38px rgba(0,0,0,.25);
+}
+#dashboard #messageInput{
+  flex:1;
+  min-width:0;
+  height:50px;
+  border:0!important;
+  outline:none!important;
+  background:transparent!important;
+  color:#fff!important;
+  box-shadow:none!important;
+  font-size:16px;
+  padding:0 12px;
+}
+#dashboard #messageInput::placeholder{color:#b9b5cc}
+#dashboard #imageUploadButton,
+#dashboard #documentUploadButton,
+#dashboard #voiceInputButton{display:none!important}
+#dashboard #sendButton{
+  min-width:92px;
+  height:48px;
+  border:0!important;
+  border-radius:15px;
+  color:#1b1730!important;
+  font-weight:800;
+  background:linear-gradient(135deg,#f7b5d5,#d99cf4)!important;
+  box-shadow:0 5px 20px rgba(225,157,213,.22);
+}
+#dashboard #sendButton:hover{filter:brightness(1.07);transform:translateY(-1px)}
+#dashboard .image-preview-panel,
+#dashboard .document-preview-panel{display:none!important}
+#dashboard .dashboard-main > footer{display:none}
+@media(max-width:640px){
+  #dashboard{border-radius:16px;min-height:calc(100vh - 90px)}
+  #dashboard .dashboard-main{min-height:calc(100vh - 90px);padding:14px 10px}
+  #dashboard .input-area{padding:7px;border-radius:17px}
+  #dashboard #messageInput{font-size:15px;padding:0 8px}
+  #dashboard #sendButton{min-width:70px;height:44px}
+}
+
 </style>
 </head>
 
