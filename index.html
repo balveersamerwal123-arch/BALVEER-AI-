@@ -140,6 +140,7 @@ body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{b
    <div class="composer">
     <div class="attach-row">
      <button class="mini" id="newsResearchBtn" title="ताज़ा समाचार खोजने के लिए">🌐 News Research</button>
+ <button class="mini" id="generalWebSearchBtn" title="वेबसाइट और सामान्य जानकारी खोजने के लिए">🔎 Web Search</button>
      <button class="mini" id="cameraBtn">📷 Camera</button>
      <button class="mini" id="photoBtn">▧ Photos</button>
      <button class="mini" id="filesBtn">📎 Files</button>
@@ -153,7 +154,7 @@ body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{b
      <button class="round send" id="sendBtn" title="Send">➤</button>
     </div>
    </div>
-   <div class="hint">BALVEER AI जवाबों में गलती हो सकती है — ज़रूरी जानकारी जाँच लें। News Research अभी ताज़ा समाचार headlines तक सीमित है।</div>
+   <div class="hint">BALVEER AI जवाबों में गलती हो सकती है — ज़रूरी जानकारी जाँच लें। News Research ताज़ा समाचार headlines के लिए है। Web Search सामान्य वेबसाइटों की खोज के लिए है (Worker में Search API key सेट होने पर)।</div>
   </div>
  </main>
 </div>
@@ -435,6 +436,13 @@ function closeMenu(){$("sidebar").classList.remove("open");$("overlay").classLis
 $("newsResearchBtn").onclick=()=>{
  const box=$("prompt");
  const prefix="ताज़ा समाचार खोजकर, उपलब्ध स्रोतों के नाम और लिंक सहित बताओ: ";
+ if(!box.value.trim()) box.value=prefix;
+ else if(!box.value.includes(prefix)) box.value=prefix+box.value.trim();
+ box.focus();box.style.height="auto";box.style.height=Math.min(box.scrollHeight,130)+"px";
+};
+$("generalWebSearchBtn").onclick=()=>{
+ const box=$("prompt");
+ const prefix="वेब पर सामान्य जानकारी खोजो (केवल समाचार नहीं), भरोसेमंद वेबसाइटों के स्रोत और सीधे लिंक दो, तारीखें बताओ और स्रोतों में अंतर हो तो स्पष्ट करो: ";
  if(!box.value.trim()) box.value=prefix;
  else if(!box.value.includes(prefix)) box.value=prefix+box.value.trim();
  box.focus();box.style.height="auto";box.style.height=Math.min(box.scrollHeight,130)+"px";
