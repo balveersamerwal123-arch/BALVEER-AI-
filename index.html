@@ -100,6 +100,7 @@ body{background:#f5f7fc;background-image:radial-gradient(ellipse at 75% 5%,#dce6
   <div class="brand"><div class="logo">B</div>BALVEER AI</div>
   <button class="sidebtn primary" id="newChat">＋　New Chat</button>
   <button class="sidebtn" id="searchHistory">⌕　Search chats</button>
+  <button class="sidebtn" id="memoryBtn">✦　Smart Memory</button>
   <div class="side-label">Recent chats</div>
   <div class="history" id="history"></div>
   <div class="profile">●　BALVEER AI Assistant<br><small>Personal AI workspace</small></div>
@@ -133,6 +134,18 @@ body{background:#f5f7fc;background-image:radial-gradient(ellipse at 75% 5%,#dce6
    <div class="hint">BALVEER AI जवाबों में गलती हो सकती है — ज़रूरी जानकारी जाँच लें।</div>
   </div>
  </main>
+</div>
+
+<div id="memoryPanel" style="display:none;position:fixed;inset:0;z-index:18;background:#08122b88;backdrop-filter:blur(5px);padding:18px;align-items:center;justify-content:center">
+ <section style="width:min(100%,620px);max-height:min(82vh,760px);overflow:auto;background:#fff;border:1px solid #e4e9f4;border-radius:24px;padding:22px;box-shadow:0 28px 90px #050b1f55">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+   <div><div style="font-size:20px;font-weight:800;color:#14234d">✦ Smart Memory</div><div style="font-size:13px;color:#7d89a5;margin-top:4px">BALVEER AI की सेव की गई सामान्य प्राथमिकताएँ</div></div>
+   <button class="iconbtn" id="memoryClose" type="button" aria-label="Close">✕</button>
+  </div>
+  <div id="memoryStatus" style="font-size:13px;color:#71809d;padding:16px 2px">Memories लोड हो रही हैं…</div>
+  <div id="memoryList" style="display:grid;gap:10px"></div>
+  <div style="font-size:11px;color:#9aa4b8;margin-top:16px">पासवर्ड, API Key, Token या अन्य संवेदनशील जानकारी Memory में सेव न करें।</div>
+ </section>
 </div>
 
 <div id="loginGate" style="position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:linear-gradient(145deg,#101a3a,#1b2b59)">
@@ -335,6 +348,50 @@ $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.pr
 $("cameraBtn").onclick=()=>$("cameraInput").click();$("photoBtn").onclick=()=>$("fileInput").click();$("filesBtn").onclick=()=>$("fileInput").click();
 function pickFiles(files){selectedFiles=[...selectedFiles,...Array.from(files)];showFiles()}
 $("fileInput").onchange=e=>pickFiles(e.target.files);$("cameraInput").onchange=e=>pickFiles(e.target.files);
+function closeMemory(){ $("memoryPanel").style.display="none"; }
+function renderMemories(items){
+ const list=$("memoryList");list.innerHTML="";
+ $("memoryStatus").textContent=items.length?items.length+" Memories सेव हैं।":"अभी कोई Memory सेव नहीं है।";
+ items.forEach(item=>{
+  const card=document.createElement("div");
+  card.style.cssText="border:1px solid #e6eaf3;border-radius:15px;padding:13px 14px;background:#fafbff";
+  const key=document.createElement("div");key.textContent=String(item.memory_key||"Memory");key.style.cssText="font-size:12px;color:#7b86a0;font-weight:700;margin-bottom:5px";
+  const value=document.createElement("div");value.textContent=String(item.memory_value||"");value.style.cssText="font-size:14px;color:#1a2748;line-height:1.5;overflow-wrap:anywhere";
+  const meta=document.createElement("div");meta.textContent=String(item.category||"general")+" · "+String(item.updated_at||"");meta.style.cssText="font-size:11px;color:#98a1b4;margin-top:7px";
+  const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;margin-top:11px";
+  const edit=document.createElement("button");edit.className="mini";edit.textContent="Edit";
+  edit.onclick=async()=>{
+   const next=prompt("Memory को अपडेट करें (अधिकतम 300 अक्षर):",String(item.memory_value||""));
+   if(next===null)return;
+   const value=next.trim();if(!value){alert("Memory खाली नहीं हो सकती।");return;}
+   try{
+    await api("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"memory_update",id:Number(item.id),value,category:String(item.category||"general")})});
+    await loadMemories();
+   }catch(err){alert("Memory अपडेट नहीं हुई: "+err.message);}
+  };
+  const del=document.createElement("button");del.className="mini";del.textContent="Delete";
+  del.onclick=async()=>{
+   if(!confirm("क्या यह Memory हटानी है?"))return;
+   try{
+    await api("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"memory_delete",id:Number(item.id)})});
+    await loadMemories();
+   }catch(err){alert("Memory हटाई नहीं गई: "+err.message);}
+  };
+  actions.append(edit,del);card.append(key,value,meta,actions);list.appendChild(card);
+ });
+}
+async function loadMemories(){
+ $("memoryStatus").textContent="Memories लोड हो रही हैं…";
+ $("memoryList").innerHTML="";
+ try{
+  const data=await api("?action=memory");
+  renderMemories(data.memories||[]);
+ }catch(err){$("memoryStatus").textContent="Memory लोड नहीं हुई: "+err.message;}
+}
+$("memoryBtn").onclick=()=>{$("memoryPanel").style.display="flex";closeMenu();loadMemories();};
+$("memoryClose").onclick=closeMemory;
+$("memoryPanel").onclick=e=>{if(e.target===$("memoryPanel"))closeMemory();};
+
 $("searchHistory").onclick=async()=>{
  const q=prompt("अपनी पुरानी बातचीत में खोजें:");
  if(!q||q.trim().length<2)return;
