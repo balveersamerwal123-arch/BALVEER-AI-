@@ -206,6 +206,37 @@ function renderHistory(){
   b.onclick=()=>loadChat(c.id);$("history").appendChild(b);
  });
 }
+async function loadServerSessions(){
+ if(!authToken)return;
+ const history=$("history");
+ history.innerHTML="";
+ const loading=document.createElement("div");
+ loading.className="history-item";loading.textContent="पुरानी चैट लोड हो रही हैं…";
+ history.appendChild(loading);
+ try{
+  const result=await api("?action=chat_sessions&limit=100");
+  history.innerHTML="";
+  const sessions=result.sessions||[];
+  if(!sessions.length){
+   const empty=document.createElement("div");empty.className="history-item";
+   empty.textContent="अभी कोई पुरानी चैट नहीं है";history.appendChild(empty);return;
+  }
+  sessions.forEach(item=>{
+   const id=String(item.session_id||"");
+   if(!id)return;
+   const b=document.createElement("button");b.className="history-item";
+   const label=String(item.last_message||"पुरानी बातचीत").replace(/\\s+/g," ").trim().slice(0,42);
+   b.textContent="▸　"+(label||"पुरानी बातचीत");
+   b.title=(item.message_count||0)+" बातचीत";
+   b.onclick=()=>loadChat(id);
+   history.appendChild(b);
+  });
+ }catch(err){
+  history.innerHTML="";
+  const error=document.createElement("div");error.className="history-item";
+  error.textContent="D1 चैट सूची उपलब्ध नहीं: "+err.message;history.appendChild(error);
+ }
+}
 async function loadChat(id){
  currentId=id;sessionStorage.setItem("balveer_v7_session",id);
  $("messages").innerHTML="";$("welcome").style.display="block";
@@ -291,6 +322,7 @@ async function send(){
   }
   const answer=data.reply??data.response??data.answer??data.text??"AI से जवाब नहीं मिला।";
   wait.remove();addMessage("assistant",String(answer));
+  loadServerSessions();
  }catch(err){wait.remove();addMessage("assistant","कनेक्शन में समस्या आई: "+err.message);}
  finally{$("sendBtn").disabled=false;$("prompt").focus();}
 }
@@ -339,11 +371,11 @@ if(SpeechRecognition){
 renderHistory();
 $("v7LoginForm").addEventListener("submit",async e=>{
  e.preventDefault();$("v7LoginSubmit").disabled=true;$("v7LoginError").textContent="लॉगिन हो रहा है…";
- try{await login($("v7Password").value);$("v7Password").value="";$("v7LoginError").textContent="";await loadServerHistory();}
+ try{await login($("v7Password").value);$("v7Password").value="";$("v7LoginError").textContent="";await loadServerHistory();await loadServerSessions();}
  catch(err){$("v7LoginError").textContent=err.message;}
  finally{$("v7LoginSubmit").disabled=false;}
 });
-if(authToken){hideLogin();loadServerHistory();}else{showLogin();}
+if(authToken){hideLogin();loadServerHistory();loadServerSessions();}else{showLogin();}
 </script>
 </body>
 </html>
