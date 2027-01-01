@@ -26,6 +26,70 @@
 .entry{display:flex;align-items:flex-end;gap:8px}.entry textarea{flex:1;resize:none;border:0;outline:0;font:inherit;font-size:15px;min-height:42px;max-height:130px;padding:10px 7px;color:var(--ink);background:transparent}.round{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:14px;cursor:pointer;background:#f0f2f8;color:var(--navy);font-size:18px}.round.send{background:var(--navy);color:#fff}.round:disabled{opacity:.45;cursor:not-allowed}.hint{text-align:center;color:#9aa1b2;font-size:11px;margin-top:8px}
 #fileInput{display:none}.preview{font-size:12px;color:#65708b;padding:0 8px 7px;display:none}.overlay{display:none;position:fixed;inset:0;background:#101a3a55;z-index:4}
 @media(max-width:760px){.sidebar{position:fixed;inset:0 auto 0 0;width:285px;transform:translateX(-105%);box-shadow:15px 0 40px #101a3a18}.sidebar.open{transform:translateX(0)}.overlay.show{display:block}.topbar{padding:0 14px}.chat{padding:18px 12px}.composer-wrap{padding:8px 10px 14px}.attach-row{overflow:auto}.mini{white-space:nowrap}.welcome{margin-top:12vh}}
+
+/* BALVEER AI PREMIUM VISUAL LAYER — UI only; existing API and JS are preserved */
+:root{--navy:#0b1533;--navy2:#172653;--pink:#f4d9e8;--pink2:#fff2f8;--ink:#18213c;--muted:#7d89a5;--line:#e5e9f3;--white:#fff}
+body{background:#f5f7fc;background-image:radial-gradient(ellipse at 75% 5%,#dce6ff 0,transparent 34%),radial-gradient(ellipse at 15% 90%,#f7e7f1 0,transparent 30%);color:var(--ink)}
+.app{background:transparent}
+.sidebar{width:292px;background:linear-gradient(165deg,#0b1533 0%,#111e43 58%,#182957 100%);border-right:1px solid #ffffff13;padding:22px 16px;color:#fff;box-shadow:12px 0 38px #0b15330b}
+.brand{color:#fff;padding:8px 10px 28px;font-size:19px;letter-spacing:.7px}
+.logo,.welcome-mark{background:linear-gradient(145deg,#91aaff 0%,#536fca 42%,#283c83 100%);border:1px solid #ffffff45;box-shadow:0 8px 24px #829cff42,inset 0 1px 0 #ffffff65}
+.sidebtn,.history-item{color:#d8e0f8;border-radius:13px;padding:12px 13px;transition:background .18s,color .18s,transform .18s}
+.sidebtn:hover,.history-item:hover{background:#ffffff12;color:#fff;transform:translateX(2px)}
+.sidebtn.primary{background:linear-gradient(110deg,#627edc,#435eb8);box-shadow:0 8px 22px #4966c43b;color:#fff;font-weight:700}
+.side-label{color:#8998c4;margin:28px 10px 10px;letter-spacing:1.5px}
+.history{scrollbar-width:thin;scrollbar-color:#6576ad transparent}
+.history-item{color:#c2cceb;font-size:13px}
+.profile{border-top:1px solid #ffffff20;color:#e0e7ff;padding:17px 9px 4px;line-height:1.65}
+.profile small{color:#9eadd5}
+.main{background:linear-gradient(180deg,#f8faffd9,#f5f7fcf2)}
+.topbar{height:72px;padding:0 30px;background:#ffffffb8;border-bottom:1px solid #dfe5f2;backdrop-filter:blur(20px)}
+.top-left{font-size:15px;letter-spacing:.3px;color:#111d43}
+.iconbtn{border:1px solid #e1e6f2;background:#fff;border-radius:14px;box-shadow:0 3px 12px #15234b0a;transition:.2s}
+.iconbtn:hover{background:#edf1ff;border-color:#cbd5f4;transform:translateY(-1px)}
+.chat{padding:32px 24px 24px;scrollbar-width:thin}
+.welcome{max-width:780px;margin:9vh auto 0;text-align:center}
+.welcome-mark{width:76px;height:76px;border-radius:25px;font-size:32px;margin-bottom:23px;position:relative}
+.welcome-mark:after{content:"";position:absolute;inset:-9px;border:1px solid #91a8f455;border-radius:31px;box-shadow:0 0 35px #8099e52b}
+.welcome h1{font-size:clamp(30px,4.4vw,43px);font-weight:800;letter-spacing:-1.3px;margin:0 0 12px;background:linear-gradient(100deg,#101b42,#405ba9 60%,#8b5b8d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome p{font-size:16px;color:#7885a2}
+.messages{max-width:860px;gap:24px}
+.message{gap:13px}
+.avatar{flex-basis:38px;height:38px;border-radius:14px;background:linear-gradient(140deg,#f5e1ec,#e9c9dc);color:#7d3e65;box-shadow:0 3px 10px #6f3e5c10}
+.message.ai .avatar{background:linear-gradient(145deg,#243c83,#0d1b43);color:#fff;box-shadow:0 5px 15px #172b6540}
+.bubble{max-width:calc(100% - 52px);padding:15px 18px;border:1px solid #e5e9f2;border-radius:5px 19px 19px 19px;background:#fff;box-shadow:0 7px 24px #192b5209;line-height:1.75}
+.message.user .bubble{background:linear-gradient(135deg,#f9eaf2,#fff7fb);border-color:#f0dce8;border-radius:19px 5px 19px 19px}
+.composer-wrap{padding:14px 22px 25px;background:linear-gradient(transparent,#f5f7fc 26%)}
+.composer{max-width:860px;padding:12px 13px 11px;border:1px solid #dce3f0;border-radius:25px;background:#fff;box-shadow:0 14px 42px #172a570f,0 2px 8px #172a5708;transition:border .2s,box-shadow .2s}
+.composer:focus-within{border-color:#aebff0;box-shadow:0 14px 44px #526fc51b,0 0 0 4px #8ba4ef16}
+.attach-row{gap:8px;padding:0 3px 9px}
+.mini{background:#f3f5fb;border:1px solid #e9edf6;color:#586582;border-radius:11px;padding:8px 11px;font-weight:600;transition:.18s}
+.mini:hover{background:#e9efff;border-color:#d7e0fb;color:#344c99}
+.entry textarea{font-size:15px;min-height:44px;padding:11px 8px}
+.entry textarea::placeholder{color:#9aa5bc}
+.round{width:43px;height:43px;flex-basis:43px;border-radius:15px;background:#f0f3fa;border:1px solid #e7ebf4;transition:.18s}
+.round:hover{transform:translateY(-1px);background:#e8edfb}
+.round.send{background:linear-gradient(145deg,#253f8c,#101e49);box-shadow:0 5px 14px #203d8b35;color:#fff}
+.round.send:hover{background:linear-gradient(145deg,#3556b1,#14275d)}
+.hint{font-size:11px;color:#9aa4b8;margin-top:11px}
+.preview{padding:3px 9px 9px;color:#50618c}
+.overlay{background:#08122b88;backdrop-filter:blur(3px)}
+#loginGate{backdrop-filter:blur(14px)}
+#loginGate form{border:1px solid #ffffff85!important;box-shadow:0 28px 90px #050b1f70!important;border-radius:26px!important}
+@media(max-width:760px){
+ .sidebar{width:292px}
+ .topbar{height:64px;padding:0 13px}
+ .chat{padding:20px 12px}
+ .welcome{margin-top:13vh}
+ .welcome-mark{width:66px;height:66px}
+ .welcome h1{font-size:30px}
+ .composer-wrap{padding:8px 10px 14px}
+ .composer{border-radius:21px;padding:9px}
+ .attach-row{overflow:auto}
+ .mini{white-space:nowrap}
+ .bubble{padding:12px 14px}
+}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" defer></script>
