@@ -62,6 +62,7 @@ body{background:#f5f7fc;background-image:radial-gradient(ellipse at 75% 5%,#dce6
 .composer-wrap{padding:14px 22px 25px;background:linear-gradient(transparent,#f5f7fc 26%)}
 .composer{max-width:860px;padding:12px 13px 11px;border:1px solid #dce3f0;border-radius:25px;background:#fff;box-shadow:0 14px 42px #172a570f,0 2px 8px #172a5708;transition:border .2s,box-shadow .2s}
 .composer:focus-within{border-color:#aebff0;box-shadow:0 14px 44px #526fc51b,0 0 0 4px #8ba4ef16}
+.answer-action{display:inline-flex;align-items:center;gap:5px;margin:7px 0 0 6px;padding:6px 10px;border:1px solid #dfe5f0;border-radius:9px;background:#fff;color:#52617f;font-size:12px;cursor:pointer}.answer-action:hover{background:#edf1ff}
 .voice-read{display:inline-flex;align-items:center;gap:5px;margin:7px 0 0 42px;padding:6px 10px;border:1px solid #dfe5f0;border-radius:9px;background:#fff;color:#52617f;font-size:12px;cursor:pointer}.voice-read:focus-visible{outline:2px solid #6687e8;outline-offset:2px}
 .attach-row{gap:8px;padding:0 3px 9px}
 .mini{background:#f3f5fb;border:1px solid #e9edf6;color:#586582;border-radius:11px;padding:8px 11px;font-weight:600;transition:.18s}
@@ -223,6 +224,13 @@ body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{b
   <div id="exportStatus" role="status" style="font-size:12px;color:#65708a;margin-top:12px"></div>
  </section>
 </div>
+<div id="searchPanel" style="display:none;position:fixed;inset:0;z-index:21;background:#08122b88;backdrop-filter:blur(5px);padding:18px;align-items:flex-start;justify-content:center;overflow:auto">
+<section style="width:min(620px,100%);margin:7vh auto 20px;max-height:82vh;overflow:auto;background:#fff;border:1px solid #e4e8f2;border-radius:20px;padding:20px;box-shadow:0 24px 70px #0003;color:#17213c">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><b style="font-size:20px">⌕ Chat Search</b><button id="searchClose" class="iconbtn" type="button">✕</button></div>
+<p style="font-size:13px;color:#77819a">अपनी पुरानी बातचीत में शब्द या विषय खोजें।</p>
+<form id="chatSearchForm" style="display:flex;gap:8px"><input id="chatSearchInput" minlength="2" placeholder="जैसे: BALVEER AI, Facebook, नौकरी…" style="flex:1;min-width:0;padding:12px;border:1px solid #dfe5f0;border-radius:12px;font:inherit"><button id="chatSearchSubmit" type="submit" style="padding:0 16px;border:0;border-radius:12px;background:#17264d;color:white;font-weight:700">खोजें</button></form>
+<div id="chatSearchStatus" role="status" style="font-size:12px;color:#77819a;margin:12px 2px"></div><div id="chatSearchResults" style="display:grid;gap:8px"></div>
+</section></div>
 <div id="loginGate" style="position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:linear-gradient(145deg,#101a3a,#1b2b59)">
  <form id="v7LoginForm" style="width:min(100%,390px);background:#fff;border-radius:22px;padding:28px;box-shadow:0 24px 70px #0004">
   <div style="font-size:22px;font-weight:850;color:#101a3a;margin-bottom:8px">BALVEER AI</div>
@@ -350,6 +358,9 @@ function addMessage(role,text,saveIt=true){
  if(role!=="user"&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window){
   const readBtn=document.createElement("button");readBtn.type="button";readBtn.className="voice-read";readBtn.textContent="🔊 जवाब सुनें";
   readBtn.onclick=()=>speakAnswer(String(text),readBtn);row.appendChild(readBtn);
+  const copyBtn=document.createElement("button");copyBtn.type="button";copyBtn.className="answer-action";copyBtn.textContent="⧉ जवाब कॉपी करें";
+  copyBtn.onclick=async()=>{try{await navigator.clipboard.writeText(String(text));copyBtn.textContent="✓ कॉपी हो गया";}catch(err){copyBtn.textContent="कॉपी उपलब्ध नहीं";}setTimeout(()=>copyBtn.textContent="⧉ जवाब कॉपी करें",1800);};
+  row.appendChild(copyBtn);
  }
  $("messages").appendChild(row);$("chat").scrollTop=$("chat").scrollHeight;
  if(saveIt){const c=currentChat();c.messages.push({role,text});if(c.title==="New chat"&&role==="user")c.title=text.slice(0,34);save()}
@@ -509,32 +520,23 @@ $("memoryBtn").onclick=()=>{$("memoryPanel").style.display="flex";closeMenu();lo
 $("memoryClose").onclick=closeMemory;
 $("memoryPanel").onclick=e=>{if(e.target===$("memoryPanel"))closeMemory();};
 
-$("searchHistory").onclick=async()=>{
- const q=prompt("अपनी पुरानी बातचीत में खोजें:");
- if(!q||q.trim().length<2)return;
- const btn=$("searchHistory");btn.disabled=true;btn.textContent="⌕　Searching…";
- try{
-  const result=await api("?action=chat_search&q="+encodeURIComponent(q.trim()));
-  const matches=result.matches||[];
-  $("history").innerHTML="";
-  if(!matches.length){
-   const empty=document.createElement("div");empty.className="history-item";empty.textContent="कोई चैट नहीं मिली";$("history").appendChild(empty);
-  }else{
-   const seen=new Set();
-   matches.forEach(row=>{
-    if(seen.has(row.session_id))return;seen.add(row.session_id);
-    const b=document.createElement("button");b.className="history-item";
-    const snippet=String(row.user_message||row.ai_reply||"पुरानी बातचीत").replace(/\\s+/g," ").slice(0,38);
-    b.textContent="⌕　"+snippet;
-    b.title="पुरानी बातचीत खोलें";
-    b.onclick=()=>loadChat(row.session_id);
-    $("history").appendChild(b);
-   });
-  }
-  closeMenu();
- }catch(err){alert("Chat search नहीं हो पाई: "+err.message);}
- finally{btn.disabled=false;btn.textContent="⌕　Search chats";}
+function closeSearch(){$("searchPanel").style.display="none";}
+$("searchHistory").onclick=()=>{$("searchPanel").style.display="flex";$ ("chatSearchInput").focus();closeMenu();};
+$("searchClose").onclick=closeSearch;
+$("searchPanel").onclick=e=>{if(e.target===$("searchPanel"))closeSearch();};
+$("chatSearchForm").onsubmit=async e=>{
+ e.preventDefault();const q=$("chatSearchInput").value.trim();if(q.length<2){$("chatSearchStatus").textContent="कम से कम 2 अक्षर लिखें।";return;}
+ const submit=$("chatSearchSubmit");submit.disabled=true;submit.textContent="खोज रहे हैं…";$("chatSearchStatus").textContent="D1 में खोज जारी है…";$("chatSearchResults").innerHTML="";
+ try{const result=await api("?action=chat_search&q="+encodeURIComponent(q));const matches=result.matches||[];const seen=new Set();
+  matches.forEach(row=>{if(seen.has(row.session_id))return;seen.add(row.session_id);const card=document.createElement("div");card.style.cssText="border:1px solid #e5e9f2;border-radius:12px;padding:11px 12px;background:#fafbff";
+   const snippet=document.createElement("div");snippet.style.cssText="font-size:13px;color:#263451;line-height:1.5;overflow-wrap:anywhere";snippet.textContent=String(row.user_message||row.ai_reply||"पुरानी बातचीत").replace(/\s+/g," ").slice(0,180);
+   const open=document.createElement("button");open.type="button";open.className="answer-action";open.textContent="यह चैट खोलें";open.onclick=()=>{loadChat(row.session_id);closeSearch();};card.append(snippet,open);$("chatSearchResults").appendChild(card);
+  });
+  $("chatSearchStatus").textContent=matches.length?matches.length+" matching records मिले।":"कोई चैट नहीं मिली।";
+ }catch(err){$("chatSearchStatus").textContent="खोज नहीं हो पाई: "+err.message;}
+ finally{submit.disabled=false;submit.textContent="खोजें";}
 };
+
 let activeUtterance=null;
 function stopSpeaking(){
  if("speechSynthesis" in window)window.speechSynthesis.cancel();
