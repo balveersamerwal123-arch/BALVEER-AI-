@@ -3,18 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101a3a">फाइल में मिली 4 मुख्य बातें
-1. Worker URL अधूरा है: इसमें https://balveer-ai.YOUR-SUBDOMAIN.workers.dev लिखा है।
-2. पुराना Backend कनेक्ट नहीं है: अभी सिर्फ सामान्य JSON {message: text} भेजा जा रहा है।
-3. फाइल अपलोड: Camera, Photos और Files के बटन हैं, लेकिन चुनी गई फाइलें API को नहीं भेजी जा रहीं।
-4. चैट हिस्ट्री: अभी Browser के localStorage में सेव होती है, पुराने D1 Database में नहीं।
-आपका पुराना Worker URL मेरे पास मौजूद है:
-
-https://balveer-ai.balveersamerwal123-458.workers.dev/
-
-मेरी सलाह: V7 का डिजाइन रखें, लेकिन इसे पुराने BALVEER AI Backend से जोड़ें। इससे Login, D1 Chat History, Smart Memory और बाकी पुरानी सुविधाएँ सुरक्षित रखने की दिशा में काम कर सकते हैं।
-
-अगला कदम: पुरानी worker.js फाइल भी भेजिए। फिर मैं V7 को सही Backend से जोड़ने के लिए पूरा कोड तैयार करूँगा।
+<meta name="theme-color" content="#101a3a">
 <title>BALVEER AI</title>
 <style>
 :root{--navy:#101a3a;--navy2:#1b2b59;--pink:#f5dce9;--pink2:#fff2f8;--ink:#17213d;--muted:#78819a;--line:#e7e9f1;--white:#fff}
@@ -38,6 +27,8 @@ https://balveer-ai.balveersamerwal123-458.workers.dev/
 #fileInput{display:none}.preview{font-size:12px;color:#65708b;padding:0 8px 7px;display:none}.overlay{display:none;position:fixed;inset:0;background:#101a3a55;z-index:4}
 @media(max-width:760px){.sidebar{position:fixed;inset:0 auto 0 0;width:285px;transform:translateX(-105%);box-shadow:15px 0 40px #101a3a18}.sidebar.open{transform:translateX(0)}.overlay.show{display:block}.topbar{padding:0 14px}.chat{padding:18px 12px}.composer-wrap{padding:8px 10px 14px}.attach-row{overflow:auto}.mini{white-space:nowrap}.welcome{margin-top:12vh}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" defer></script>
 </head>
 <body>
 <div class="app">
@@ -164,16 +155,40 @@ function addMessage(role,text,saveIt=true){
  row.append(av,bubble);$("messages").appendChild(row);$("chat").scrollTop=$("chat").scrollHeight;
  if(saveIt){const c=currentChat();c.messages.push({role,text});if(c.title==="New chat"&&role==="user")c.title=text.slice(0,34);save()}
 }
+async function extractDocumentText(file){
+ const ext=file.name.split(".").pop().toLowerCase();
+ if(ext==="txt"){
+  const text=await file.text();if(!text.trim())throw new Error("TXT फाइल खाली है।");
+  return {text:text.slice(0,100000),sourceType:"sections-or-file",sourcePages:[]};
+ }
+ if(ext==="docx"){
+  if(!window.mammoth)throw new Error("DOCX extractor लोड नहीं हुआ। इंटरनेट कनेक्शन जाँचें।");
+  const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+  if(!result.value.trim())throw new Error("DOCX फाइल में पढ़ने योग्य टेक्स्ट नहीं मिला।");
+  return {text:result.value.slice(0,100000),sourceType:"sections-or-file",sourcePages:[]};
+ }
+ if(ext==="pdf"){
+  if(!window.pdfjsLib)throw new Error("PDF extractor लोड नहीं हुआ। इंटरनेट कनेक्शन जाँचें।");
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const pages=[],sourcePages=[];
+  for(let n=1;n<=Math.min(pdf.numPages,100);n++){
+   const page=await pdf.getPage(n),content=await page.getTextContent(),pageText=content.items.map(x=>x.str).join(" ").trim();
+   if(pageText){pages.push("[पृष्ठ "+n+"]\n"+pageText);sourcePages.push(n);}
+  }
+  if(!pages.length)throw new Error("PDF में selectable text नहीं मिला। स्कैन PDF के लिए OCR आवश्यक है।");
+  return {text:pages.join("\n\n").slice(0,100000),sourceType:"pdf-pages",sourcePages};
+ }
+ throw new Error("यह फाइल प्रकार समर्थित नहीं है।");
+}
 function showFiles(){$("preview").style.display=selectedFiles.length?"block":"none";$("preview").textContent=selectedFiles.map(f=>f.name).join(" · ")}
 async function send(){
  const text=$("prompt").value.trim();
  if(!text&&!selectedFiles.length)return;
  if(!authToken){showLogin();return;}
  const files=selectedFiles.slice();
- if(files.some(f=>!f.type.startsWith("image/"))){
-  alert("इस V7 कनेक्शन में अभी केवल तस्वीरें भेजी जा सकती हैं। PDF/DOCX/TXT अपलोड अगली इंटीग्रेशन में जोड़ेंगे।");
-  return;
- }
+ if(files.length>1){alert("एक बार में एक ही फाइल भेजें।");return;}
+ if(files.some(f=>!f.type.startsWith("image/")&&!/\.(pdf|txt|docx)$/i.test(f.name))){alert("अभी JPG, PNG, WEBP, PDF, TXT और DOCX फाइल समर्थित हैं।");return;}
+ if(files.some(f=>f.size>10*1024*1024)){alert("फाइल 10 MB से छोटी रखें।");return;}
  const c=currentChat();
  addMessage("user",text || "[तस्वीर अपलोड की गई]");
  $("prompt").value="";$("prompt").style.height="auto";
@@ -185,10 +200,17 @@ async function send(){
   let data;
   if(files.length){
    const file=files[0];
-   const image=await new Promise((resolve,reject)=>{
-    const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("तस्वीर पढ़ी नहीं जा सकी"));reader.readAsDataURL(file);
-   });
-   data=await api("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"image_analyze",image,question:text||"इस तस्वीर में क्या दिखाई दे रहा है?",session_id:currentId})});
+   if(file.type.startsWith("image/")){
+    const image=await new Promise((resolve,reject)=>{
+     const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("तस्वीर पढ़ी नहीं जा सकी"));reader.readAsDataURL(file);
+    });
+    data=await api("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"image_analyze",image,question:text||"इस तस्वीर में क्या दिखाई दे रहा है?",session_id:currentId})});
+   }else{
+    const extracted=await extractDocumentText(file);
+    const metadata={fileName:file.name,question:text||"इस दस्तावेज़ का सारांश बताओ।",sourceType:extracted.sourceType,sourcePages:extracted.sourcePages};
+    const documentMessage="[[BALVEER_DOCUMENT_V1]]\n"+JSON.stringify(metadata)+"\n"+extracted.text+"\n\nउपयोगकर्ता का प्रश्न: "+metadata.question;
+    data=await api("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:documentMessage,session_id:currentId})});
+   }
   }else{
    data=await api("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,session_id:currentId})});
   }
