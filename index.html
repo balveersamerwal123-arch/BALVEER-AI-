@@ -62,6 +62,7 @@ body{background:#f5f7fc;background-image:radial-gradient(ellipse at 75% 5%,#dce6
 .composer-wrap{padding:14px 22px 25px;background:linear-gradient(transparent,#f5f7fc 26%)}
 .composer{max-width:860px;padding:12px 13px 11px;border:1px solid #dce3f0;border-radius:25px;background:#fff;box-shadow:0 14px 42px #172a570f,0 2px 8px #172a5708;transition:border .2s,box-shadow .2s}
 .composer:focus-within{border-color:#aebff0;box-shadow:0 14px 44px #526fc51b,0 0 0 4px #8ba4ef16}
+.voice-read{display:inline-flex;align-items:center;gap:5px;margin:7px 0 0 42px;padding:6px 10px;border:1px solid #dfe5f0;border-radius:9px;background:#fff;color:#52617f;font-size:12px;cursor:pointer}.voice-read:focus-visible{outline:2px solid #6687e8;outline-offset:2px}
 .attach-row{gap:8px;padding:0 3px 9px}
 .mini{background:#f3f5fb;border:1px solid #e9edf6;color:#586582;border-radius:11px;padding:8px 11px;font-weight:600;transition:.18s}
 .mini:hover{background:#e9efff;border-color:#d7e0fb;color:#344c99}
@@ -345,7 +346,12 @@ function addMessage(role,text,saveIt=true){
  const row=document.createElement("div");row.className="message "+(role==="user"?"user":"ai");
  const av=document.createElement("div");av.className="avatar";av.textContent=role==="user"?"BS":"B";
  const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;
- row.append(av,bubble);$("messages").appendChild(row);$("chat").scrollTop=$("chat").scrollHeight;
+ row.append(av,bubble);
+ if(role!=="user"&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window){
+  const readBtn=document.createElement("button");readBtn.type="button";readBtn.className="voice-read";readBtn.textContent="🔊 जवाब सुनें";
+  readBtn.onclick=()=>speakAnswer(String(text),readBtn);row.appendChild(readBtn);
+ }
+ $("messages").appendChild(row);$("chat").scrollTop=$("chat").scrollHeight;
  if(saveIt){const c=currentChat();c.messages.push({role,text});if(c.title==="New chat"&&role==="user")c.title=text.slice(0,34);save()}
 }
 async function extractDocumentText(file){
@@ -529,13 +535,36 @@ $("searchHistory").onclick=async()=>{
  }catch(err){alert("Chat search नहीं हो पाई: "+err.message);}
  finally{btn.disabled=false;btn.textContent="⌕　Search chats";}
 };
+let activeUtterance=null;
+function stopSpeaking(){
+ if("speechSynthesis" in window)window.speechSynthesis.cancel();
+ activeUtterance=null;
+ document.querySelectorAll(".voice-read").forEach(b=>{b.textContent="🔊 जवाब सुनें";});
+}
+function speakAnswer(text,button){
+ if(!("speechSynthesis" in window)){alert("इस ब्राउज़र में Text-to-Speech उपलब्ध नहीं है।");return;}
+ if(window.speechSynthesis.speaking){stopSpeaking();return;}
+ const settings=readProfileSettings();
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang=settings.language==="en"?"en-IN":"hi-IN";
+ utterance.rate=1;utterance.pitch=1;
+ const voices=window.speechSynthesis.getVoices();
+ const preferred=voices.find(v=>v.lang.toLowerCase()===utterance.lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(settings.language==="en"?"en":"hi"));
+ if(preferred)utterance.voice=preferred;
+ activeUtterance=utterance;button.textContent="■ सुनना बंद करें";
+ utterance.onend=()=>{button.textContent="🔊 जवाब सुनें";activeUtterance=null;};
+ utterance.onerror=()=>{button.textContent="🔊 जवाब सुनें";activeUtterance=null;};
+ window.speechSynthesis.cancel();window.speechSynthesis.speak(utterance);
+}
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SpeechRecognition){
- const recognition=new SpeechRecognition();recognition.lang="hi-IN";recognition.interimResults=false;
- $("micBtn").onclick=()=>{try{recognition.start();$("micBtn").textContent="●"}catch(e){}};
- recognition.onresult=e=>{$("prompt").value+=($("prompt").value?" ":"")+e.results[0][0].transcript;$("micBtn").textContent="🎙"};
+ const recognition=new SpeechRecognition();recognition.interimResults=false;recognition.continuous=false;
+ $("micBtn").onclick=()=>{try{recognition.lang=readProfileSettings().language==="en"?"en-IN":"hi-IN";recognition.start();$("micBtn").textContent="●"}catch(e){$("micBtn").title="माइक्रोफोन पहले से चालू है या अनुमति उपलब्ध नहीं है।"}};
+ recognition.onresult=e=>{$("prompt").value+=($("prompt").value?" ":"")+e.results[0][0].transcript;$("prompt").dispatchEvent(new Event("input"));$("micBtn").textContent="🎙"};
+ recognition.onerror=e=>{$("micBtn").textContent="🎙";if(e.error==="not-allowed")alert("Voice typing के लिए browser microphone permission दें।");};
  recognition.onend=()=>$("micBtn").textContent="🎙";
 }else{$("micBtn").title="इस ब्राउज़र में voice typing उपलब्ध नहीं है";$("micBtn").onclick=()=>alert("इस ब्राउज़र में Voice Input सपोर्ट नहीं है। iPhone पर keyboard का microphone इस्तेमाल करें।")}
+
 function downloadBlob(filename, content, mime){
  const blob=new Blob([content],{type:mime});
  const url=URL.createObjectURL(blob);
