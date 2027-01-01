@@ -292,6 +292,62 @@ footer{color:#7f90b2!important;letter-spacing:.2px}
   .profile-card{align-items:flex-start}
 }
 
+
+/* Free V3 dashboard layout — CSS/HTML only; existing backend logic retained */
+#dashboard{
+  display:none;
+  grid-template-columns:248px minmax(0,1fr);
+  min-height:calc(100vh - 170px);
+}
+#dashboard[style*="block"]{display:grid!important}
+.ba-sidebar{
+  padding:24px 16px;display:flex;flex-direction:column;gap:28px;
+  background:linear-gradient(180deg,rgba(5,16,34,.98),rgba(8,23,43,.96));
+  border-right:1px solid rgba(74,171,235,.2);
+}
+.ba-side-brand{display:flex;align-items:center;gap:11px;font-size:16px;font-weight:850;letter-spacing:.3px}
+.ba-side-brand b{color:#32d9f4}
+.ba-side-brand small{display:block;margin-top:4px;color:#9eb8d1;font-size:11px;font-weight:500;letter-spacing:0}
+.ba-logo{
+  display:grid;place-items:center;width:43px;height:43px;border-radius:14px;
+  color:#071629;font-size:25px;font-weight:950;
+  background:linear-gradient(135deg,#42dfff,#588dff);
+  box-shadow:0 0 25px rgba(48,190,255,.22)
+}
+.ba-nav{display:flex;flex-direction:column;gap:8px}
+.ba-nav button{
+  width:100%;display:flex;align-items:center;gap:13px;text-align:left;
+  padding:13px 14px!important;border:1px solid transparent!important;
+  background:transparent!important;color:#c5d9ef!important;font-size:15px!important;
+}
+.ba-nav button span{font-weight:650}
+.ba-nav button:hover,.ba-nav .ba-nav-active{
+  background:linear-gradient(100deg,rgba(0,153,255,.24),rgba(0,208,245,.09))!important;
+  border-color:rgba(46,205,255,.48)!important;color:#fff!important;
+  box-shadow:inset 3px 0 #20d8ff,0 8px 24px rgba(0,0,0,.12)
+}
+.ba-side-note{
+  margin-top:auto;padding:15px;border:1px solid rgba(70,173,235,.25);
+  border-radius:17px;background:linear-gradient(145deg,rgba(18,49,81,.8),rgba(10,25,47,.9));
+  color:#e9f6ff;font-size:13px
+}
+.ba-side-note p{margin:8px 0;color:#b8cce0}
+.ba-side-note small{color:#8fa9c4;line-height:1.5}
+.dashboard-main{min-width:0;display:flex;flex-direction:column}
+.dashboard-main .toolbar{background:rgba(7,16,31,.72)}
+.dashboard-main #chat{flex:1}
+.dashboard-main .input-area{border-radius:0 0 22px 0}
+@media(max-width:760px){
+  #dashboard{grid-template-columns:1fr}
+  .ba-sidebar{padding:12px;gap:12px;border-right:0;border-bottom:1px solid rgba(74,171,235,.2)}
+  .ba-side-brand{display:none}
+  .ba-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .ba-nav button{justify-content:center;gap:5px;padding:10px 5px!important;font-size:12px!important}
+  .ba-nav button span{font-size:11px}
+  .ba-side-note{display:none}
+  .dashboard-main .input-area{border-radius:0}
+}
+
 </style>
 </head>
 
@@ -325,6 +381,18 @@ footer{color:#7f90b2!important;letter-spacing:.2px}
 </section>
 
 <section id="dashboard">
+
+  <aside class="ba-sidebar" aria-label="मुख्य मेन्यू">
+    <div class="ba-side-brand"><span class="ba-logo">B</span><span>BALVEER <b>AI</b><small>आपका Smart AI साथी</small></span></div>
+    <nav class="ba-nav">
+      <button type="button" class="ba-nav-active" id="sideChatButton">◉ <span>चैट</span></button>
+      <button type="button" id="sideHistoryButton">▦ <span>चैट हिस्ट्री</span></button>
+      <button type="button" id="sideMemoryButton">◇ <span>स्मार्ट मेमोरी</span></button>
+      <button type="button" id="sideProfileButton">◎ <span>प्रोफाइल</span></button>
+    </nav>
+    <div class="ba-side-note"><b>✦ BALVEER AI</b><p>आपका निजी AI वर्कस्पेस</p><small>मौजूदा फीचर्स सुरक्षित रखे गए हैं।</small></div>
+  </aside>
+  <div class="dashboard-main">
 
   <div class="toolbar">
     <button id="newChatButton" type="button">＋ New Chat</button>
@@ -411,6 +479,7 @@ footer{color:#7f90b2!important;letter-spacing:.2px}
   <div class="document-upload-note">PDF, DOCX, TXT, MD और CSV सपोर्ट। PDF के जवाब में BALVEER AI पृष्ठ-स्रोत (जैसे [स्रोत: पृष्ठ 2]) देने की कोशिश करेगा। DOCX/TXT/MD/CSV में उपलब्ध heading या फाइल का नाम स्रोत होगा; इन फाइलों के लिए पेज नंबर नहीं गढ़े जाएँगे। PDF/DOCX का टेक्स्ट ब्राउज़र में निकलेगा। सवाल और निकाला गया टेक्स्ट Cloudflare AI को भेजा जाएगा और Chat History में सेव होगा। निजी या संवेदनशील दस्तावेज़ अपलोड न करें। स्कैन की हुई PDF (जिसमें selectable text न हो) अभी समर्थित नहीं है।</div>
   <div id="voiceStatus" class="voice-status" aria-live="polite">🎙️ बोलकर सवाल पूछने के लिए Mic दबाएँ। आवाज़ में जवाब पाने के लिए Voice Reply चालू करें। Mic की अनुमति देने से पहले ब्राउज़र की Voice Privacy सूचना पढ़ें।</div>
 
+  </div>
 </section>
 
 <footer>BALVEER AI • LOGIN SECURITY • CHAT HISTORY • CHAT EXPORT • SMART MEMORY • AI WEB SEARCH • VOICE • IMAGE AI • FILES</footer>
@@ -418,6 +487,18 @@ footer{color:#7f90b2!important;letter-spacing:.2px}
 
 <script>
 "use strict";
+
+
+const sideChatButton = document.getElementById("sideChatButton");
+const sideHistoryButton = document.getElementById("sideHistoryButton");
+const sideMemoryButton = document.getElementById("sideMemoryButton");
+const sideProfileButton = document.getElementById("sideProfileButton");
+if (sideChatButton) sideChatButton.addEventListener("click", () => {
+  document.getElementById("chat")?.scrollIntoView({behavior:"smooth", block:"start"});
+});
+if (sideHistoryButton) sideHistoryButton.addEventListener("click", () => document.getElementById("historyButton")?.click());
+if (sideMemoryButton) sideMemoryButton.addEventListener("click", () => document.getElementById("memoryButton")?.click());
+if (sideProfileButton) sideProfileButton.addEventListener("click", () => document.getElementById("profileButton")?.click());
 
 const API_URL = "https://balveer-ai.balveersamerwal123-458.workers.dev/";
 const SESSIONS_KEY = "balveer_sessions_v10";
