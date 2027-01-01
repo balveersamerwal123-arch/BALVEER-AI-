@@ -140,6 +140,158 @@ footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
   .input-area{padding:10px}
   #logoutButton{margin-left:0}
 }
+
+/* BALVEER AI — premium visual layer (presentation-only overrides) */
+:root{
+  color-scheme:dark;
+  --ba-bg:#070b16;--ba-panel:#0d1528;--ba-panel2:#111d34;
+  --ba-line:rgba(137,170,255,.16);--ba-text:#eef3ff;--ba-muted:#9aa9c8;
+  --ba-cyan:#6ee7f9;--ba-violet:#a78bfa;--ba-green:#62e6b5;
+}
+body{
+  padding:28px 18px!important;
+  background:
+    radial-gradient(900px 520px at 8% -5%,rgba(74,93,210,.22),transparent 62%),
+    radial-gradient(700px 480px at 100% 0%,rgba(28,190,211,.13),transparent 58%),
+    linear-gradient(145deg,#070b16 0%,#0a1020 52%,#080d19 100%)!important;
+  color:var(--ba-text)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important;
+}
+.app{
+  max-width:1120px!important;min-height:calc(100vh - 56px)!important;
+  background:linear-gradient(160deg,rgba(17,29,52,.96),rgba(9,16,31,.98))!important;
+  border:1px solid var(--ba-line)!important;border-radius:26px!important;
+  box-shadow:0 28px 90px rgba(0,0,0,.48),0 0 80px rgba(91,105,255,.08)!important;
+}
+header{
+  position:relative;padding:25px 28px!important;
+  background:linear-gradient(110deg,rgba(24,39,72,.98),rgba(12,29,49,.96))!important;
+  border-bottom:1px solid var(--ba-line)!important;
+}
+header:after{
+  content:"";position:absolute;left:28px;bottom:0;width:130px;height:2px;
+  background:linear-gradient(90deg,var(--ba-cyan),var(--ba-violet),transparent);
+}
+.brand{
+  display:flex;align-items:center;gap:12px;color:#f5f7ff!important;
+  font-size:25px!important;letter-spacing:1.4px!important;font-weight:800!important;
+}
+.brand:before{
+  content:"B";display:inline-grid;place-items:center;width:42px;height:42px;border-radius:14px;
+  color:#081322;font-size:22px;font-weight:900;letter-spacing:0;
+  background:linear-gradient(135deg,#72e8f7,#9a8cff);
+  box-shadow:0 8px 28px rgba(105,190,255,.25);
+}
+.subtitle{color:#aab9d7!important;font-size:13px!important;letter-spacing:.2px}
+.status{color:#aab9d7!important}
+.status span{color:var(--ba-green)!important}
+button{
+  border:1px solid rgba(139,165,255,.22)!important;
+  background:rgba(30,48,82,.86)!important;color:#edf2ff!important;
+  border-radius:12px!important;padding:10px 14px!important;
+  transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+}
+button:hover{
+  background:rgba(48,69,112,.95)!important;border-color:rgba(110,231,249,.48)!important;
+  transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.18);
+}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid var(--ba-cyan)!important;outline-offset:2px;
+}
+input,select{
+  border:1px solid rgba(139,165,255,.22)!important;
+  background:rgba(5,12,26,.82)!important;color:var(--ba-text)!important;
+  border-radius:13px!important;padding:13px 15px!important;
+}
+#loginScreen{
+  max-width:470px!important;margin:7vh auto!important;padding:34px 28px!important;
+  border:1px solid var(--ba-line);border-radius:24px;
+  background:linear-gradient(155deg,rgba(23,37,66,.82),rgba(11,19,36,.9));
+  box-shadow:0 22px 70px rgba(0,0,0,.25);
+}
+.login-title{color:#f1f5ff!important;font-size:25px!important;letter-spacing:.2px}
+.login-description{color:var(--ba-muted)!important}
+#loginButton,#sendButton{
+  background:linear-gradient(105deg,#398de8,#6d6df2)!important;border:0!important;
+  box-shadow:0 9px 24px rgba(74,112,235,.22);font-weight:750!important;
+}
+#dashboard{background:transparent}
+.toolbar{
+  padding:15px 18px!important;gap:9px!important;
+  background:rgba(7,14,28,.48);border-bottom:1px solid var(--ba-line)!important;
+}
+#logoutButton{margin-left:auto!important}
+#historyPanel,#memoryPanel,#profilePanel{
+  background:rgba(7,14,28,.78)!important;border-bottom:1px solid var(--ba-line)!important;
+  padding:18px 20px!important;
+}
+#profilePanel{display:none}
+#profilePanel.show{display:block}
+.profile-card{
+  display:flex;align-items:center;gap:15px;max-width:620px;
+  padding:17px;border:1px solid var(--ba-line);border-radius:18px;
+  background:linear-gradient(130deg,rgba(31,48,82,.72),rgba(14,25,45,.82));
+}
+.profile-avatar{
+  flex:none;width:54px;height:54px;display:grid;place-items:center;border-radius:18px;
+  color:#071322;font-weight:900;font-size:23px;
+  background:linear-gradient(135deg,#72e8f7,#9a8cff);
+}
+.profile-name{font-size:16px;font-weight:800;color:#f4f6ff}
+.profile-sub{font-size:12px;color:var(--ba-muted);margin-top:5px;line-height:1.5}
+.profile-status{
+  display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:6px 10px;
+  border-radius:999px;background:rgba(98,230,181,.09);border:1px solid rgba(98,230,181,.18);
+  color:#8bf0c9;font-size:11px;font-weight:700;
+}
+.profile-status:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ba-green)}
+.profile-note{color:var(--ba-muted);font-size:12px;line-height:1.6;margin:14px 2px 0}
+.history-title,.memory-title,.web-search-title{color:var(--ba-cyan)!important}
+.history-item,.memory-card{
+  background:rgba(22,37,65,.88)!important;border-color:var(--ba-line)!important;border-radius:14px!important;
+}
+.history-item.active{border-color:var(--ba-cyan)!important;background:rgba(37,61,99,.9)!important}
+#chat{
+  padding:28px!important;min-height:390px!important;
+  background:
+    radial-gradient(500px 260px at 50% 0%,rgba(83,106,210,.055),transparent 70%),
+    transparent!important;
+}
+.message{border-radius:18px!important;padding:15px 17px!important;line-height:1.7!important}
+.user{
+  background:linear-gradient(135deg,rgba(44,93,153,.95),rgba(50,65,128,.95))!important;
+  border:1px solid rgba(120,171,255,.25)!important;
+}
+.ai{
+  background:linear-gradient(145deg,rgba(23,39,66,.96),rgba(15,27,49,.96))!important;
+  border:1px solid rgba(137,170,255,.14)!important;
+}
+.error{border-color:rgba(255,120,135,.45)!important}
+.input-area{
+  padding:17px 18px!important;background:rgba(12,22,41,.96)!important;
+  border-top:1px solid var(--ba-line)!important;
+}
+#messageInput{min-height:48px}
+#voiceInputButton,#imageUploadButton,#documentUploadButton,#voiceReplyButton{
+  background:rgba(34,53,87,.92)!important;
+}
+.voice-status,.image-preview-panel,.image-upload-note,.file-preview-panel,.document-upload-note{
+  background:rgba(12,22,41,.96)!important;color:var(--ba-muted)!important;
+}
+footer{color:#7f90b2!important;letter-spacing:.2px}
+@media(max-width:700px){
+  body{padding:0!important}
+  .app{min-height:100vh!important;border-radius:0!important;border-left:0!important;border-right:0!important}
+  header{padding:20px 17px!important}
+  .brand{font-size:21px!important}
+  .toolbar{padding:12px!important}
+  #logoutButton{margin-left:0!important}
+  #chat{padding:17px 12px!important;min-height:340px!important}
+  .input-area{display:grid!important;grid-template-columns:1fr auto auto auto!important;gap:7px!important}
+  #messageInput{grid-column:1 / -1}
+  #sendButton{grid-column:1 / -1}
+  .profile-card{align-items:flex-start}
+}
+
 </style>
 </head>
 
@@ -182,11 +334,26 @@ footer{text-align:center;padding:12px;color:#7795aa;font-size:12px}
     <span class="web-search-title" style="align-self:center;padding:8px 10px">🌐 AI Web Search: Auto</span>
     <button id="voiceReplyButton" type="button" aria-pressed="false">🔊 Voice Reply: Off</button>
     <button id="memoryButton" type="button">🧠 Memory</button>
+     <button id="profileButton" type="button" aria-controls="profilePanel" aria-expanded="false">👤 Profile</button>
     <button id="clearChatButton" type="button">Clear Screen</button>
     <button id="logoutButton" type="button">Logout</button>
   </div>
 
-  <section id="historyPanel">
+  
+  <section id="profilePanel" aria-label="BALVEER AI Profile">
+    <div class="history-title">👤 BALVEER AI Profile</div>
+    <div class="profile-card">
+      <div class="profile-avatar" aria-hidden="true">B</div>
+      <div>
+        <div class="profile-name">BALVEER AI Account</div>
+        <div class="profile-sub">Your personal AI workspace · Secure session</div>
+        <div class="profile-status">Private workspace</div>
+      </div>
+    </div>
+    <p class="profile-note">आपका मौजूदा Login, Chat History और Smart Memory सिस्टम पहले की तरह ही काम करता है। यह Profile स्क्रीन अभी डिजाइन का हिस्सा है; इसमें कोई नया account data या personal information नहीं जोड़ी गई है।</p>
+  </section>
+
+<section id="historyPanel">
     <div class="history-title">◷ आपकी पुरानी बातचीत</div>
     <div class="history-search">
       <input id="chatSearchInput" type="search" maxlength="100"
@@ -2072,6 +2239,17 @@ async function exportAllChats(){
 document.getElementById("newChatButton").addEventListener("click",newChat);
 document.getElementById("exportChatButton").addEventListener("click",exportCurrentChat);
 document.getElementById("exportAllChatsButton").addEventListener("click",exportAllChats);
+
+
+const profileButton = document.getElementById("profileButton");
+const profilePanel = document.getElementById("profilePanel");
+profileButton.addEventListener("click",()=>{
+  const opening = !profilePanel.classList.contains("show");
+  profilePanel.classList.toggle("show");
+  historyPanel.classList.remove("show");
+  memoryPanel.classList.remove("show");
+  profileButton.setAttribute("aria-expanded",String(opening));
+});
 
 document.getElementById("historyButton").addEventListener("click",()=>{
   historyPanel.classList.toggle("show");
