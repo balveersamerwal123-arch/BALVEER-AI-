@@ -133,12 +133,13 @@ body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{b
    <div class="top-actions"><button class="iconbtn" id="clearBtn" title="New chat">＋</button><button class="iconbtn" id="v7Logout" title="Logout">↪</button></div>
   </header>
   <section class="chat" id="chat">
-   <div class="welcome" id="welcome"><div class="welcome-mark">B</div><h1>नमस्ते, मैं BALVEER AI हूँ</h1><p>आज मैं आपकी किस काम में मदद करूँ?</p></div>
+   <div class="welcome" id="welcome"><div class="welcome-mark">B</div><h1>नमस्ते, मैं BALVEER AI हूँ</h1><p>आज मैं आपकी किस काम में मदद करूँ?</p><small style="display:block;margin-top:10px;color:#7b86a3">🌐 News Research से ताज़ा समाचार खोजने का अनुरोध लिख सकते हैं।</small></div>
    <div class="messages" id="messages"></div>
   </section>
   <div class="composer-wrap">
    <div class="composer">
     <div class="attach-row">
+     <button class="mini" id="newsResearchBtn" title="ताज़ा समाचार खोजने के लिए">🌐 News Research</button>
      <button class="mini" id="cameraBtn">📷 Camera</button>
      <button class="mini" id="photoBtn">▧ Photos</button>
      <button class="mini" id="filesBtn">📎 Files</button>
@@ -152,7 +153,7 @@ body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{b
      <button class="round send" id="sendBtn" title="Send">➤</button>
     </div>
    </div>
-   <div class="hint">BALVEER AI जवाबों में गलती हो सकती है — ज़रूरी जानकारी जाँच लें।</div>
+   <div class="hint">BALVEER AI जवाबों में गलती हो सकती है — ज़रूरी जानकारी जाँच लें। News Research अभी ताज़ा समाचार headlines तक सीमित है।</div>
   </div>
  </main>
 </div>
@@ -431,6 +432,13 @@ async function send(){
  finally{$("sendBtn").disabled=false;$("prompt").focus();}
 }
 function closeMenu(){$("sidebar").classList.remove("open");$("overlay").classList.remove("show")}
+$("newsResearchBtn").onclick=()=>{
+ const box=$("prompt");
+ const prefix="ताज़ा समाचार खोजकर, उपलब्ध स्रोतों के नाम और लिंक सहित बताओ: ";
+ if(!box.value.trim()) box.value=prefix;
+ else if(!box.value.includes(prefix)) box.value=prefix+box.value.trim();
+ box.focus();box.style.height="auto";box.style.height=Math.min(box.scrollHeight,130)+"px";
+};
 $("sendBtn").onclick=send;$("newChat").onclick=newChat;$("clearBtn").onclick=newChat;
 $("v7Logout").onclick=()=>{authToken="";localStorage.removeItem("balveer_v7_token");showLogin();};
 $("menuBtn").onclick=()=>{$("sidebar").classList.add("open");$("overlay").classList.add("show")};$("overlay").onclick=closeMenu;
