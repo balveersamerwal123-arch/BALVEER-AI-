@@ -119,6 +119,7 @@ body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{b
   <button class="sidebtn primary" id="newChat">＋　New Chat</button>
   <button class="sidebtn" id="searchHistory">⌕　Search chats</button>
   <button class="sidebtn" id="memoryBtn">✦　Smart Memory</button>
+  <button class="sidebtn" id="exportBtn">⇩　Chat Export & Backup</button>
   <div class="side-label">Recent chats</div>
   <div class="history" id="history"></div>
   <button class="profile" id="profileBtn" type="button" style="width:100%;text-align:left;background:transparent;border-left:0;border-right:0;border-bottom:0;cursor:pointer">●　<span id="profileNameLabel">BALVEER AI Assistant</span><br><small>Profile & Settings　⚙</small></button>
@@ -195,6 +196,32 @@ body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{b
  </section>
 </div>
 
+<div id="exportPanel" style="display:none;position:fixed;inset:0;z-index:20;background:#08122b88;backdrop-filter:blur(5px);padding:18px;align-items:center;justify-content:center">
+ <section style="width:min(520px,100%);max-height:88vh;overflow:auto;background:#fff;border:1px solid #e4e8f2;border-radius:20px;padding:22px;box-shadow:0 24px 70px #0003;color:#17213c">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+   <div style="font-size:20px;font-weight:800">Chat Export & Backup</div>
+   <button id="exportClose" class="iconbtn" type="button" aria-label="Close">✕</button>
+  </div>
+  <p style="font-size:13px;color:#77819a;line-height:1.6;margin:8px 0 16px">अपनी बातचीत की कॉपी अपने डिवाइस में सेव करें। ये डाउनलोड आपके ब्राउज़र से बनेंगे।</p>
+  <div style="border:1px solid #e4e8f2;border-radius:14px;padding:15px;margin-bottom:12px">
+   <b>मौजूदा चैट</b>
+   <p style="font-size:13px;color:#77819a;margin:6px 0 12px">इस चैट को टेक्स्ट या JSON फाइल में सेव करें।</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button id="exportCurrentTxt" type="button" style="padding:10px 13px;border:0;border-radius:10px;background:#17264d;color:white;cursor:pointer">TXT डाउनलोड</button>
+    <button id="exportCurrentJson" type="button" style="padding:10px 13px;border:1px solid #dce2ee;border-radius:10px;background:#f7f8fc;color:#17213c;cursor:pointer">JSON डाउनलोड</button>
+   </div>
+  </div>
+  <div style="border:1px solid #e4e8f2;border-radius:14px;padding:15px;margin-bottom:12px">
+   <b>ब्राउज़र में सेव सभी चैट</b>
+   <p style="font-size:13px;color:#77819a;margin:6px 0 12px">इस डिवाइस के BALVEER AI localStorage में मौजूद चैट का JSON बैकअप।</p>
+   <button id="exportAllJson" type="button" style="padding:10px 13px;border:0;border-radius:10px;background:#17264d;color:white;cursor:pointer">सभी लोकल चैट का बैकअप डाउनलोड</button>
+  </div>
+  <div style="background:#fff8e8;border:1px solid #f1dfb4;border-radius:12px;padding:12px;font-size:12px;color:#72551b;line-height:1.55">
+   <b>ज़रूरी बात:</b> यह सुविधा Cloudflare D1 का पूरा बैकअप नहीं बनाती। यह मौजूदा चैट और इस ब्राउज़र में सेव चैट export करती है। D1 की पूरी database backup अलग से Cloudflare से लें।
+  </div>
+  <div id="exportStatus" role="status" style="font-size:12px;color:#65708a;margin-top:12px"></div>
+ </section>
+</div>
 <div id="loginGate" style="position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:linear-gradient(145deg,#101a3a,#1b2b59)">
  <form id="v7LoginForm" style="width:min(100%,390px);background:#fff;border-radius:22px;padding:28px;box-shadow:0 24px 70px #0004">
   <div style="font-size:22px;font-weight:850;color:#101a3a;margin-bottom:8px">BALVEER AI</div>
@@ -509,6 +536,47 @@ if(SpeechRecognition){
  recognition.onresult=e=>{$("prompt").value+=($("prompt").value?" ":"")+e.results[0][0].transcript;$("micBtn").textContent="🎙"};
  recognition.onend=()=>$("micBtn").textContent="🎙";
 }else{$("micBtn").title="इस ब्राउज़र में voice typing उपलब्ध नहीं है";$("micBtn").onclick=()=>alert("इस ब्राउज़र में Voice Input सपोर्ट नहीं है। iPhone पर keyboard का microphone इस्तेमाल करें।")}
+function downloadBlob(filename, content, mime){
+ const blob=new Blob([content],{type:mime});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download=filename;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function safeFilePart(value){
+ return String(value||"chat").toLowerCase().replace(/[^a-z0-9-_]+/g,"-").replace(/^-+|-+$/g,"").slice(0,36)||"chat";
+}
+function currentExportRecord(){
+ const id=currentId;
+ const local=chats.find(x=>x.id===id);
+ const messages=local&&Array.isArray(local.messages)?local.messages:[];
+ return {id,title:local?.title||"Current chat",messages,exported_at:new Date().toISOString(),source:"browser-local-cache"};
+}
+function exportCurrent(format){
+ const record=currentExportRecord();
+ const base="balveer-ai-"+safeFilePart(record.title);
+ if(format==="json"){
+  downloadBlob(base+".json",JSON.stringify(record,null,2),"application/json;charset=utf-8");
+ }else{
+  const lines=[record.title,"Session: "+record.id,"Exported: "+record.exported_at,""];
+  record.messages.forEach(m=>lines.push((m.role==="user"?"आप":"BALVEER AI")+":\n"+String(m.text||""), ""));
+  downloadBlob(base+".txt",lines.join("\n"),"text/plain;charset=utf-8");
+ }
+ $("exportStatus").textContent="फाइल डाउनलोड शुरू हो गई।";
+}
+function exportAllLocal(){
+ const payload={app:"BALVEER AI",format_version:1,exported_at:new Date().toISOString(),scope:"browser-local-chats-only",chats};
+ downloadBlob("balveer-ai-local-chat-backup-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(payload,null,2),"application/json;charset=utf-8");
+ $("exportStatus").textContent="लोकल चैट बैकअप डाउनलोड शुरू हो गया।";
+}
+function closeExport(){$("exportPanel").style.display="none";}
+$("exportBtn").onclick=()=>{$("exportPanel").style.display="flex";$("exportStatus").textContent="";closeMenu();};
+$("exportClose").onclick=closeExport;
+$("exportPanel").onclick=e=>{if(e.target===$("exportPanel"))closeExport();};
+$("exportCurrentTxt").onclick=()=>exportCurrent("txt");
+$("exportCurrentJson").onclick=()=>exportCurrent("json");
+$("exportAllJson").onclick=exportAllLocal;
+
 renderHistory();
 $("v7LoginForm").addEventListener("submit",async e=>{
  e.preventDefault();$("v7LoginSubmit").disabled=true;$("v7LoginError").textContent="लॉगिन हो रहा है…";
