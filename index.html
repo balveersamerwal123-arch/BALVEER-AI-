@@ -110,6 +110,11 @@ body.balveer-dark #settingsPanel section,body.balveer-dark #memoryPanel section{
 body.balveer-dark #settingsPanel section div,body.balveer-dark #memoryPanel section div{color:inherit}
 body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{background:#1c2b4b!important;border-color:#3a4d73!important;color:#eef3ff!important}
 
+
+.source-links{margin-top:12px;padding-top:10px;border-top:1px solid var(--border,#e5e9f2);display:flex;gap:6px;flex-wrap:wrap}
+.source-links-title{flex-basis:100%;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--muted,#7b86a3);margin-bottom:2px}
+.source-links a{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid var(--border,#e5e9f2);border-radius:9px;color:var(--accent,#536dfe);font-size:12px;text-decoration:none;overflow-wrap:anywhere}
+.source-links a:hover{text-decoration:underline;filter:brightness(.96)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" defer></script>
@@ -356,6 +361,22 @@ function addMessage(role,text,saveIt=true){
  const row=document.createElement("div");row.className="message "+(role==="user"?"user":"ai");
  const av=document.createElement("div");av.className="avatar";av.textContent=role==="user"?"BS":"B";
  const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;
+ if(role!=="user"){
+  const found=[...String(text||"").matchAll(/https?:\/\/[^\s<>"')\]]+/g)]
+    .map(m=>m[0].replace(/[.,;]+$/,""));
+  const unique=[...new Set(found)].slice(0,12);
+  if(unique.length){
+   const sourceBox=document.createElement("div");sourceBox.className="source-links";
+   const heading=document.createElement("div");heading.className="source-links-title";heading.textContent="SOURCES / LINKS";
+   sourceBox.appendChild(heading);
+   unique.forEach(url=>{
+    let host=url;try{host=new URL(url).hostname.replace(/^www\./,"")}catch{}
+    const link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";
+    link.textContent="↗ "+host;link.title=url;sourceBox.appendChild(link);
+   });
+   bubble.appendChild(sourceBox);
+  }
+ }
  row.append(av,bubble);
  if(role!=="user"&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window){
   const readBtn=document.createElement("button");readBtn.type="button";readBtn.className="voice-read";readBtn.textContent="🔊 जवाब सुनें";
