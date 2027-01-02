@@ -40,7 +40,6 @@ body{background:#f5f7fc;background-image:radial-gradient(ellipse at 75% 5%,#dce6
 .side-label{color:#8998c4;margin:28px 10px 10px;letter-spacing:1.5px}
 .history{scrollbar-width:thin;scrollbar-color:#6576ad transparent}
 .history-item{color:#c2cceb;font-size:13px}
-.chat-entry{display:flex;align-items:center;gap:4px;margin:2px 4px}.chat-entry .history-item{flex:1;min-width:0;padding:10px 8px}.chat-entry-actions{display:flex;gap:2px}.chat-entry-actions button{border:0;background:transparent;color:#aebbe0;border-radius:7px;padding:6px;cursor:pointer}.chat-entry-actions button:hover{background:#ffffff18;color:#fff}
 .profile{border-top:1px solid #ffffff20;color:#e0e7ff;padding:17px 9px 4px;line-height:1.65}
 .profile small{color:#9eadd5}
 .main{background:linear-gradient(180deg,#f8faffd9,#f5f7fcf2)}
@@ -116,10 +115,6 @@ body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{b
 .source-links-title{flex-basis:100%;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--muted,#7b86a3);margin-bottom:2px}
 .source-links a{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid var(--border,#e5e9f2);border-radius:9px;color:var(--accent,#536dfe);font-size:12px;text-decoration:none;overflow-wrap:anywhere}
 .source-links a:hover{text-decoration:underline;filter:brightness(.96)}
-
-#projectList .project-row{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #e5e9f2;border-radius:10px}
-#projectList .project-row span{flex:1;font-size:13px;font-weight:650}
-#projectList .project-row small{color:#77819a}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" defer></script>
@@ -132,30 +127,8 @@ body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{b
   <button class="sidebtn" id="searchHistory">⌕　Search chats</button>
   <button class="sidebtn" id="memoryBtn">✦　Smart Memory</button>
   <button class="sidebtn" id="exportBtn">⇩　Chat Export & Backup</button>
-  <div class="side-label">Projects</div>
-  <div style="display:flex;gap:6px;padding:0 8px 8px">
-   <select id="projectSelect" aria-label="Project चुनें" style="flex:1;min-width:0;padding:8px;border:1px solid var(--border,#e5e9f2);border-radius:9px;background:var(--panel,#fff);color:inherit">
-    <option value="">All chats</option>
-   </select>
-   <button id="projectAddBtn" class="iconbtn" type="button" title="नया Project">＋</button>
-  </div>
-  <button class="sidebtn" id="assignProjectBtn" type="button">↳　मौजूदा चैट Project में रखें</button>
-  <div style="display:flex;align-items:center;justify-content:space-between;margin:24px 8px 8px">
-   <div class="side-label" style="margin:0">Recent chats</div>
-   <div style="display:flex;gap:5px">
-    <button id="pinnedOnlyBtn" type="button" aria-pressed="false" title="सिर्फ Pinned chats दिखाएँ" style="border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px;padding:4px 8px;cursor:pointer">☆</button>
-    <button id="refreshChatListBtn" type="button" title="Chat list refresh करें" aria-label="Chat list refresh करें" style="border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px;padding:4px 8px;cursor:pointer">↻</button>
-   </div>
-  </div>
-  <div style="display:flex;gap:5px;margin:0 4px 8px">
-   <input id="chatListSearch" type="search" placeholder="🔎 Chat खोजें · Enter = पहली Chat" aria-label="Chat खोजें" style="flex:1;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none">
-   <button id="clearChatSearchBtn" type="button" aria-label="Search साफ करें" title="Search साफ करें" style="border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:0 10px;cursor:pointer">✕</button>
-  </div>
-  <div style="display:flex;justify-content:space-between;gap:8px;padding:0 8px 6px">
-   <div id="chatListCount" aria-live="polite" style="font-size:11px;color:var(--muted)">0 chats</div>
-   <div id="chatListUpdatedAt" style="font-size:10px;color:var(--muted)" aria-live="off">अपडेट: --</div>
-  </div>
-  <div class="history" id="history" role="region" aria-label="पुरानी चैट की सूची"></div>
+  <div class="side-label">Recent chats</div>
+  <div class="history" id="history"></div>
   <button class="profile" id="profileBtn" type="button" style="width:100%;text-align:left;background:transparent;border-left:0;border-right:0;border-bottom:0;cursor:pointer">●　<span id="profileNameLabel">BALVEER AI Assistant</span><br><small>Profile & Settings　⚙</small></button>
  </aside>
  <div class="overlay" id="overlay"></div>
@@ -173,7 +146,6 @@ body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{b
     <div class="attach-row">
      <button class="mini" id="newsResearchBtn" title="ताज़ा समाचार खोजने के लिए">🌐 News Research</button>
  <button class="mini" id="generalWebSearchBtn" title="वेबसाइट और सामान्य जानकारी खोजने के लिए">🔎 Web Search</button>
-     <button class="mini" id="replyPrefsBtn" title="जवाब की भाषा और लंबाई चुनें">⚙️ Reply Style</button>
      <button class="mini" id="cameraBtn">📷 Camera</button>
      <button class="mini" id="photoBtn">▧ Photos</button>
      <button class="mini" id="filesBtn">📎 Files</button>
@@ -266,29 +238,6 @@ body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{b
 <form id="chatSearchForm" style="display:flex;gap:8px"><input id="chatSearchInput" minlength="2" placeholder="जैसे: BALVEER AI, Facebook, नौकरी…" style="flex:1;min-width:0;padding:12px;border:1px solid #dfe5f0;border-radius:12px;font:inherit"><button id="chatSearchSubmit" type="submit" style="padding:0 16px;border:0;border-radius:12px;background:#17264d;color:white;font-weight:700">खोजें</button></form>
 <div id="chatSearchStatus" role="status" style="font-size:12px;color:#77819a;margin:12px 2px"></div><div id="chatSearchResults" style="display:grid;gap:8px"></div>
 </section></div>
-<div id="replyPrefsPanel" style="display:none;position:fixed;inset:0;z-index:22;background:#08122b88;backdrop-filter:blur(5px);padding:18px;align-items:center;justify-content:center">
- <section style="width:min(460px,100%);background:#fff;border:1px solid #e4e8f2;border-radius:18px;padding:20px;box-shadow:0 24px 70px #0003;color:#17213c">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:19px">Reply Style Settings</b><button id="replyPrefsClose" type="button" class="iconbtn">✕</button></div>
-  <p style="font-size:13px;color:#77819a;margin:8px 0 16px">AI के जवाब की भाषा और लंबाई चुनें। सेटिंग इसी ब्राउज़र में सेव होगी।</p>
-  <label for="replyLanguage">जवाब की भाषा</label>
-  <select id="replyLanguage" style="width:100%;padding:10px;margin:6px 0 12px"><option value="hi">हिंदी</option><option value="en">English</option><option value="auto">सवाल के अनुसार</option></select>
-  <label for="replyLength">जवाब की लंबाई</label>
-  <select id="replyLength" style="width:100%;padding:10px;margin:6px 0 12px"><option value="short">छोटा</option><option value="medium">सामान्य</option><option value="detailed">विस्तार से</option></select>
-  <label for="replyTone">जवाब का अंदाज़</label>
-  <select id="replyTone" style="width:100%;padding:10px;margin:6px 0 12px"><option value="simple">आसान भाषा</option><option value="professional">प्रोफेशनल</option><option value="stepwise">स्टेप-बाय-स्टेप</option></select>
-  <button id="replyPrefsSave" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#17264d;color:white">सेटिंग सेव करें</button>
-  <div id="replyPrefsStatus" role="status" style="font-size:12px;color:#65708a;margin-top:9px"></div>
- </section>
-</div>
-<div id="projectPanel" style="display:none;position:fixed;inset:0;z-index:23;background:#08122b88;backdrop-filter:blur(5px);padding:18px;align-items:center;justify-content:center">
- <section style="width:min(460px,100%);background:#fff;border:1px solid #e4e8f2;border-radius:18px;padding:20px;box-shadow:0 24px 70px #0003;color:#17213c">
-  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">Projects</b><button id="projectClose" class="iconbtn" type="button">✕</button></div>
-  <p style="font-size:13px;color:#77819a">अपने chats को विषय के अनुसार अलग रखें। Projects इस browser में सेव होंगे।</p>
-  <div id="projectList" style="display:grid;gap:8px;margin:14px 0"></div>
-  <div style="display:flex;gap:8px"><input id="projectNameInput" maxlength="40" placeholder="नया Project नाम" style="flex:1;min-width:0;padding:10px;border:1px solid #dce2ee;border-radius:9px"><button id="projectCreateBtn" type="button" style="padding:10px 13px;border:0;border-radius:9px;background:#17264d;color:white">बनाएँ</button></div>
-  <div id="projectStatus" role="status" style="font-size:12px;color:#65708a;margin-top:10px"></div>
- </section>
-</div>
 <div id="loginGate" style="position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:linear-gradient(145deg,#101a3a,#1b2b59)">
  <form id="v7LoginForm" style="width:min(100%,390px);background:#fff;border-radius:22px;padding:28px;box-shadow:0 24px 70px #0004">
   <div style="font-size:22px;font-weight:850;color:#101a3a;margin-bottom:8px">BALVEER AI</div>
@@ -341,10 +290,8 @@ async function loadServerHistory(){
     addMessage("user",row.user_message,false);
     addMessage("assistant",row.ai_reply,false);
    });
-   return true;
   }
-  return false;
- }catch(err){console.warn("History load:",err.message);return false;}
+ }catch(err){console.warn("History load:",err.message);}
 }
 function currentChat(){
  if(!currentId){
@@ -355,214 +302,53 @@ function currentChat(){
  if(!c){c={id:currentId,title:"New chat",messages:[]};chats.unshift(c);save();}
  return c;
 }
-const CHAT_META_KEY="balveer_ai_chat_meta_v1";
-const PINNED_FILTER_KEY="balveer_ai_pinned_filter_v1";
-let pinnedOnly=localStorage.getItem(PINNED_FILTER_KEY)==="1";
-function readChatMeta(){try{const x=JSON.parse(localStorage.getItem(CHAT_META_KEY)||"{}");return x&&typeof x==="object"?x:{}}catch{return {}}}
-let chatMeta=readChatMeta();
-function saveChatMeta(){localStorage.setItem(CHAT_META_KEY,JSON.stringify(chatMeta));}
-function chatDisplayTitle(id,fallback){
- const saved=chatMeta[id]&&chatMeta[id].title;
- return String(saved||fallback||"पुरानी बातचीत").trim().slice(0,70);
-}
-function renderChatEntry(parent,id,fallback){
- const meta=chatMeta[id]||{};
- if(pinnedOnly&&!meta.pinned)return;
- const query=String($("chatListSearch")?.value||"").trim().toLocaleLowerCase();
- const title=chatDisplayTitle(id,fallback);
- if(query&&!title.toLocaleLowerCase().includes(query)&&!String(fallback||"").toLocaleLowerCase().includes(query))return;
- const wrap=document.createElement("div");wrap.className="chat-entry";
- const open=document.createElement("button");open.className="history-item";
- open.textContent=(meta.pinned?"📌 ":"▸　")+title;
- open.title="Chat खोलें";open.onclick=()=>loadChat(id);
- const actions=document.createElement("div");actions.className="chat-entry-actions";
- const rename=document.createElement("button");rename.type="button";rename.textContent="✎";rename.title="Chat का नाम बदलें";
- rename.onclick=()=>{
-  const next=prompt("Chat का नया नाम लिखें:",chatDisplayTitle(id,fallback));
-  if(next===null)return;const clean=next.trim().slice(0,70);
-  if(!clean){alert("नाम खाली नहीं हो सकता।");return}
-  chatMeta[id]={...(chatMeta[id]||{}),title:clean};saveChatMeta();loadServerSessions();
- };
- const pin=document.createElement("button");pin.type="button";pin.textContent=meta.pinned?"★":"☆";pin.title=meta.pinned?"Unpin chat":"Pin chat";
- pin.onclick=()=>{chatMeta[id]={...(chatMeta[id]||{}),pinned:!meta.pinned};saveChatMeta();loadServerSessions();};
- actions.append(rename,pin);wrap.append(open,actions);parent.appendChild(wrap);
-}
-const CHAT_LIST_UPDATED_KEY="balveer_chat_list_last_success_v1";
-function paintChatListUpdatedAt(value){
- const date=new Date(value);
- if(Number.isNaN(date.getTime())){
-  $("chatListUpdatedAt").textContent="अपडेट: --";
-  $("chatListUpdatedAt").title="अभी तक कोई सफल अपडेट समय उपलब्ध नहीं";
-  $("chatListUpdatedAt").setAttribute("aria-label","अभी तक कोई सफल अपडेट समय उपलब्ध नहीं");
-  return false;
- }
- const now=new Date();
- const age=Math.max(0,now.getTime()-date.getTime());
- const minutes=Math.floor(age/60000);
- const stamp=date.toLocaleString("hi-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
- let relative="अपडेट: "+stamp;
- if(minutes<1)relative="अभी अपडेट";
- else if(minutes<60)relative=minutes+" मिनट पहले";
- else if(minutes<1440)relative=Math.floor(minutes/60)+" घंटे पहले";
- else if(minutes<2880)relative="कल अपडेट";
- const label="आखिरी सफल अपडेट: "+stamp;
- $("chatListUpdatedAt").textContent=relative;
- $("chatListUpdatedAt").title=label;
- $("chatListUpdatedAt").setAttribute("aria-label",label+" ("+relative+")");
- return true;
-}
-function updateChatListUpdatedAt(){
- const now=new Date();
- paintChatListUpdatedAt(now);
- try{
-  localStorage.setItem(CHAT_LIST_UPDATED_KEY,now.toISOString());
- }catch(err){
-  // Timestamp display should still work if browser storage is unavailable.
- }
-}
-function restoreChatListUpdatedAt(){
- try{
-  const saved=localStorage.getItem(CHAT_LIST_UPDATED_KEY);
-  if(saved&&!paintChatListUpdatedAt(saved))localStorage.removeItem(CHAT_LIST_UPDATED_KEY);
- }catch(err){
-  // Keep the default placeholder when browser storage is unavailable.
- }
-}
-function refreshRelativeChatUpdateLabel(){
- try{
-  const saved=localStorage.getItem(CHAT_LIST_UPDATED_KEY);
-  if(saved&&!paintChatListUpdatedAt(saved))localStorage.removeItem(CHAT_LIST_UPDATED_KEY);
- }catch(err){
-  // No-op when browser storage is unavailable.
- }
-}
-setInterval(refreshRelativeChatUpdateLabel,60000);
-document.addEventListener("visibilitychange",()=>{
- if(!document.hidden)refreshRelativeChatUpdateLabel();
-});
-window.addEventListener("focus",refreshRelativeChatUpdateLabel);
-function updateChatListCount(){
- const count=$("history").querySelectorAll(".chat-entry").length;
- const query=String($("chatListSearch")?.value||"").trim();
- if(query){
-  $("chatListCount").textContent=count+" खोज परिणाम";
- }else if(pinnedOnly){
-  $("chatListCount").textContent=count+" Pinned chats";
- }else{
-  $("chatListCount").textContent=count+" chats";
- }
-}
 function renderHistory(){
  $("history").innerHTML="";
- const visible=chats.filter(c=>!activeProjectFilter||chatProjects[c.id]===activeProjectFilter)
-  .slice().sort((a,b)=>Number(!!(chatMeta[b.id]&&chatMeta[b.id].pinned))-Number(!!(chatMeta[a.id]&&chatMeta[a.id].pinned)));
- visible.forEach(c=>renderChatEntry($("history"),c.id,c.title));
- if(!$("history").children.length){
-  const empty=document.createElement("div");empty.className="history-item";
-  const searching=!!String($("chatListSearch")?.value||"").trim();
-  empty.textContent=searching?"इस नाम से कोई Chat नहीं मिली।":(pinnedOnly?"अभी कोई Pinned chat नहीं है।":(activeProjectFilter?"इस Project में local chats नहीं हैं।":"अभी local chats नहीं हैं।"));
-  $("history").appendChild(empty);
- }
- updateChatListCount();
+ chats.forEach(c=>{
+  const b=document.createElement("button");b.className="history-item";b.textContent="▸　"+c.title;
+  b.onclick=()=>loadChat(c.id);$("history").appendChild(b);
+ });
 }
-let serverSessionsRequestSeq=0;
-let activeChatListController=null;
 async function loadServerSessions(){
  if(!authToken)return;
- const requestSeq=++serverSessionsRequestSeq;
- if(activeChatListController){
-  activeChatListController.abort();
- }
- const controller=new AbortController();
- activeChatListController=controller;
- const timeoutId=setTimeout(()=>controller.abort(),20000);
  const history=$("history");
- history.setAttribute("aria-busy","true");
  history.innerHTML="";
- $("chatListCount").textContent="Chats लोड हो रही हैं…";
  const loading=document.createElement("div");
- loading.className="history-item";
- loading.setAttribute("role","status");
- loading.setAttribute("aria-live","polite");
- loading.setAttribute("aria-atomic","true");
- loading.textContent="पुरानी चैट लोड हो रही हैं…";
+ loading.className="history-item";loading.textContent="पुरानी चैट लोड हो रही हैं…";
  history.appendChild(loading);
  try{
-  const result=await api("?action=chat_sessions&limit=100",{signal:controller.signal});
-  if(requestSeq!==serverSessionsRequestSeq)return;
+  const result=await api("?action=chat_sessions&limit=100");
   history.innerHTML="";
   const sessions=result.sessions||[];
   if(!sessions.length){
    const empty=document.createElement("div");empty.className="history-item";
-   empty.textContent="अभी कोई पुरानी चैट नहीं है";history.appendChild(empty);updateChatListCount();updateChatListUpdatedAt();return;
+   empty.textContent="अभी कोई पुरानी चैट नहीं है";history.appendChild(empty);return;
   }
-  const visible=sessions.map(item=>({item,id:String(item.session_id||"")})).filter(x=>x.id&&(!activeProjectFilter||chatProjects[x.id]===activeProjectFilter));
-  visible.sort((a,b)=>Number(!!(chatMeta[b.id]&&chatMeta[b.id].pinned))-Number(!!(chatMeta[a.id]&&chatMeta[a.id].pinned)));
-  visible.forEach(({item,id})=>{
+  sessions.forEach(item=>{
+   const id=String(item.session_id||"");
+   if(!id)return;
+   const b=document.createElement("button");b.className="history-item";
    const label=String(item.last_message||"पुरानी बातचीत").replace(/\\s+/g," ").trim().slice(0,42);
-   renderChatEntry(history,id,label||"पुरानी बातचीत");
+   b.textContent="▸　"+(label||"पुरानी बातचीत");
+   b.title=(item.message_count||0)+" बातचीत";
+   b.onclick=()=>loadChat(id);
+   history.appendChild(b);
   });
-  if(!history.children.length){
-   const empty=document.createElement("div");empty.className="history-item";
-   empty.textContent=pinnedOnly?"अभी कोई Pinned chat नहीं है।":"इस नाम से कोई Chat नहीं मिली।";history.appendChild(empty);
-  }
-  updateChatListCount();
-  updateChatListUpdatedAt();
  }catch(err){
-  if(requestSeq!==serverSessionsRequestSeq)return;
   history.innerHTML="";
   const error=document.createElement("div");error.className="history-item";
-  error.id="chatListLoadError";
-  error.setAttribute("role","alert");
-  const timedOut=err&&err.name==="AbortError";
-  error.textContent=timedOut
-   ?"Server से जवाब आने में समय लगा। Refresh करके दोबारा कोशिश करें।"
-   :"D1 चैट सूची उपलब्ध नहीं: "+err.message;
-  history.appendChild(error);
-  $("chatListCount").textContent=timedOut?"Chat list timeout":"Chat list लोड नहीं हुई";
-  const retry=document.createElement("button");
-  retry.type="button";
-  retry.textContent="↻ फिर कोशिश करें";
-  retry.setAttribute("aria-label","Chat list दोबारा लोड करें");
-  retry.setAttribute("aria-describedby","chatListLoadError");
-  retry.setAttribute("aria-controls","history");
-  retry.style.cssText="margin:8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer";
-  retry.onclick=async()=>{
-   retry.disabled=true;
-   retry.setAttribute("aria-busy","true");
-   retry.setAttribute("aria-label","Chat list लोड हो रही है");
-   retry.setAttribute("aria-live","polite");
-   retry.textContent="लोड हो रहा है…";
-   try{
-    await loadServerSessions();
-   }finally{
-    if(retry.isConnected){
-     retry.disabled=false;
-     retry.removeAttribute("aria-busy");
-     retry.setAttribute("aria-label","Chat list दोबारा लोड करें");
-     retry.textContent="↻ फिर कोशिश करें";
-    }
-   }
-  };
-  history.appendChild(retry);
- }finally{
-  clearTimeout(timeoutId);
-  if(requestSeq===serverSessionsRequestSeq)history.setAttribute("aria-busy","false");
-  if(activeChatListController===controller)activeChatListController=null;
+  error.textContent="D1 चैट सूची उपलब्ध नहीं: "+err.message;history.appendChild(error);
  }
 }
 async function loadChat(id){
  currentId=id;sessionStorage.setItem("balveer_v7_session",id);
  $("messages").innerHTML="";$("welcome").style.display="block";
- // Work 17: Prefer the latest D1 history so stale browser cache cannot override server data.
- let loadedFromServer=false;
- if(authToken)loadedFromServer=await loadServerHistory();
- if(!loadedFromServer){
-  const c=chats.find(x=>x.id===id);
-  if(c&&c.messages.length){
-   $("messages").innerHTML="";$("welcome").style.display="none";
-   c.messages.forEach(m=>addMessage(m.role,m.text,false));
-  }
+ const c=chats.find(x=>x.id===id);
+ if(c&&c.messages.length){
+  $("welcome").style.display="none";
+  c.messages.forEach(m=>addMessage(m.role,m.text,false));
+ }else{
+  await loadServerHistory();
  }
  closeMenu();
 }
@@ -659,12 +445,7 @@ async function send(){
     data=await api("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:documentMessage,session_id:currentId})});
    }
   }else{
-   const pref=readReplyPrefs();
-   const lang=pref.language==="hi"?"जवाब हिंदी में दो।":pref.language==="en"?"Answer in English.":"सवाल की भाषा के अनुसार जवाब दो।";
-   const length=pref.length==="short"?"जवाब छोटा और सीधा रखो।":pref.length==="detailed"?"विस्तार से, जरूरी चरण और उदाहरण सहित जवाब दो।":"सामान्य विस्तार में जवाब दो।";
-   const tone=pref.tone==="professional"?"प्रोफेशनल भाषा रखो।":pref.tone==="stepwise"?"जहाँ उचित हो, स्टेप-बाय-स्टेप जवाब दो।":"आसान और सरल भाषा इस्तेमाल करो।";
-   const preferredText=text+"\n\n[RESPONSE PREFERENCES]\n"+lang+" "+length+" "+tone+"\n[END RESPONSE PREFERENCES]";
-   data=await api("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:preferredText,session_id:currentId})});
+   data=await api("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,session_id:currentId})});
   }
   const answer=data.reply??data.response??data.answer??data.text??"AI से जवाब नहीं मिला।";
   wait.remove();addMessage("assistant",String(answer));
@@ -864,147 +645,6 @@ $("exportCurrentTxt").onclick=()=>exportCurrent("txt");
 $("exportCurrentJson").onclick=()=>exportCurrent("json");
 $("exportAllJson").onclick=exportAllLocal;
 
-const REPLY_PREFS_KEY="balveer_reply_preferences_v1";
-function readReplyPrefs(){
- try{return Object.assign({language:"hi",length:"short",tone:"simple"},JSON.parse(localStorage.getItem(REPLY_PREFS_KEY)||"{}"));}
- catch{return {language:"hi",length:"short",tone:"simple"};}
-}
-let replyPrefs=readReplyPrefs();
-$("replyPrefsBtn").onclick=()=>{
- $("replyLanguage").value=replyPrefs.language;$("replyLength").value=replyPrefs.length;$("replyTone").value=replyPrefs.tone;
- $("replyPrefsStatus").textContent="";$("replyPrefsPanel").style.display="flex";
- if(typeof closeMenu==="function")closeMenu();
-};
-$("replyPrefsClose").onclick=()=>$("replyPrefsPanel").style.display="none";
-$("replyPrefsPanel").onclick=e=>{if(e.target===$("replyPrefsPanel"))$("replyPrefsPanel").style.display="none";};
-$("replyPrefsSave").onclick=()=>{
- replyPrefs={language:$("replyLanguage").value,length:$("replyLength").value,tone:$("replyTone").value};
- localStorage.setItem(REPLY_PREFS_KEY,JSON.stringify(replyPrefs));
- $("replyPrefsStatus").textContent="सेटिंग सेव हो गई। अगले सवाल से लागू होगी।";
-};
-const PROJECTS_KEY="balveer_ai_projects_v1";
-const CHAT_PROJECTS_KEY="balveer_ai_chat_projects_v1";
-function readProjects(){try{const x=JSON.parse(localStorage.getItem(PROJECTS_KEY)||"[]");return Array.isArray(x)?x:[]}catch{return []}}
-function readChatProjects(){try{const x=JSON.parse(localStorage.getItem(CHAT_PROJECTS_KEY)||"{}");return x&&typeof x==="object"?x:{}}catch{return {}}}
-let projects=readProjects(),chatProjects=readChatProjects(),activeProjectFilter="";
-function saveProjects(){localStorage.setItem(PROJECTS_KEY,JSON.stringify(projects));}
-function saveChatProjects(){localStorage.setItem(CHAT_PROJECTS_KEY,JSON.stringify(chatProjects));}
-function refreshProjectSelect(){
- const sel=$("projectSelect");if(!sel)return;
- sel.innerHTML="";
- const all=document.createElement("option");all.value="";all.textContent="All chats";sel.appendChild(all);
- projects.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name;sel.appendChild(o)});
- sel.value=activeProjectFilter;
-}
-function renderProjectList(){
- const box=$("projectList");box.innerHTML="";
- projects.forEach(p=>{
-  const row=document.createElement("div");row.className="project-row";
-  const name=document.createElement("span");name.textContent="📁 "+p.name;
-  const count=document.createElement("small");count.textContent=Object.values(chatProjects).filter(v=>v===p.id).length+" chats";
-  const del=document.createElement("button");del.type="button";del.className="iconbtn";del.textContent="🗑";del.title="Project हटाएँ";
-  del.onclick=()=>{if(!confirm("Project हटाएँ? Chats delete नहीं होंगी।"))return;projects=projects.filter(x=>x.id!==p.id);Object.keys(chatProjects).forEach(k=>{if(chatProjects[k]===p.id)delete chatProjects[k]});saveProjects();saveChatProjects();refreshProjectSelect();renderProjectList();renderHistory()};
-  row.append(name,count,del);box.appendChild(row);
- });
- if(!projects.length){const empty=document.createElement("div");empty.style.cssText="font-size:13px;color:#77819a";empty.textContent="अभी कोई Project नहीं है।";box.appendChild(empty)}
-}
-function createProject(){
- const name=$("projectNameInput").value.trim().slice(0,40);
- if(!name){$("projectStatus").textContent="Project का नाम लिखें।";return}
- if(projects.some(p=>p.name.toLowerCase()===name.toLowerCase())){$("projectStatus").textContent="इस नाम का Project पहले से है।";return}
- projects.push({id:"prj-"+crypto.randomUUID(),name,created_at:new Date().toISOString()});
- saveProjects();$("projectNameInput").value="";$("projectStatus").textContent="Project बन गया।";refreshProjectSelect();renderProjectList();activeProjectFilter=projects[projects.length-1].id;$("projectSelect").value=activeProjectFilter;resetChatSearch();renderHistory();
-}
-$("projectAddBtn").onclick=()=>{$("projectPanel").style.display="flex";renderProjectList();};
-$("projectClose").onclick=()=>$("projectPanel").style.display="none";
-$("projectPanel").onclick=e=>{if(e.target===$("projectPanel"))$("projectPanel").style.display="none";};
-$("projectCreateBtn").onclick=createProject;
-$("projectNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")createProject()});
-$("projectSelect").onchange=()=>{activeProjectFilter=$("projectSelect").value;resetChatSearch();renderHistory();loadServerSessions()};
-let chatSearchTimer=null;
-function resetChatSearch(){
- $("chatListSearch").value="";
- $("clearChatSearchBtn").style.visibility="hidden";
- clearTimeout(chatSearchTimer);
-}
-function refreshChatSearch(){
- const hasQuery=!!String($("chatListSearch").value||"").trim();
- $("clearChatSearchBtn").style.visibility=hasQuery?"visible":"hidden";
- renderHistory();
- if(authToken){
-  clearTimeout(chatSearchTimer);
-  chatSearchTimer=setTimeout(()=>loadServerSessions(),350);
- }
-}
-$("chatListSearch").oninput=refreshChatSearch;
-$("clearChatSearchBtn").onclick=()=>{
- $("chatListSearch").value="";
- refreshChatSearch();
- $("chatListSearch").focus();
-};
-$("chatListSearch").onkeydown=e=>{
- if(e.key==="Escape"){
-  $("chatListSearch").value="";
-  refreshChatSearch();
- }else if(e.key==="Enter"){
-  const first=$("history").querySelector(".chat-entry .history-item");
-  if(first){
-   e.preventDefault();
-   first.click();
-  }
- }
-};
-$("clearChatSearchBtn").style.visibility="hidden";
-$("refreshChatListBtn").onclick=async()=>{
- const btn=$("refreshChatListBtn");
- btn.disabled=true;
- btn.textContent="…";
- btn.setAttribute("aria-busy","true");
- btn.setAttribute("aria-label","Chat list refresh ho rahi hai");
- btn.title="Chat list refresh ho rahi hai";
- try{
-  if(authToken)await loadServerSessions();
-  else renderHistory();
- }finally{
-  btn.disabled=false;
-  btn.textContent="↻";
-  btn.setAttribute("aria-busy","false");
-  btn.setAttribute("aria-label","Chat list refresh करें");
-  btn.title="Chat list refresh करें";
- }
-};
-function syncPinnedFilterButton(){
- const btn=$("pinnedOnlyBtn");
- btn.textContent=pinnedOnly?"★":"☆";
- btn.setAttribute("aria-pressed",String(pinnedOnly));
- btn.title=pinnedOnly?"सभी chats दिखाएँ":"सिर्फ Pinned chats दिखाएँ";
-}
-$("pinnedOnlyBtn").onclick=()=>{
- pinnedOnly=!pinnedOnly;
- localStorage.setItem(PINNED_FILTER_KEY,pinnedOnly?"1":"0");
- const btn=$("pinnedOnlyBtn");
- btn.textContent=pinnedOnly?"★":"☆";
- btn.setAttribute("aria-pressed",String(pinnedOnly));
- btn.title=pinnedOnly?"सभी chats दिखाएँ":"सिर्फ Pinned chats दिखाएँ";
- if(authToken)loadServerSessions();else renderHistory();
-};
-// Work 22: Ctrl+K / Command+K focuses the chat search field.
-document.addEventListener("keydown",e=>{
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){
-  e.preventDefault();
-  $("chatListSearch").focus();
-  $("chatListSearch").select();
- }
-});
-syncPinnedFilterButton();
-$("assignProjectBtn").onclick=()=>{
- if(!currentId){$("projectStatus").textContent="पहले कोई chat खोलें।";$("projectPanel").style.display="flex";return}
- if(!activeProjectFilter){$("projectPanel").style.display="flex";$("projectStatus").textContent="पहले Project चुनें।";return}
- chatProjects[currentId]=activeProjectFilter;saveChatProjects();
- $("projectPanel").style.display="flex";renderProjectList();$("projectStatus").textContent="मौजूदा chat Project में रख दी गई।";
- renderHistory();
-};
-refreshProjectSelect();
 renderHistory();
 $("v7LoginForm").addEventListener("submit",async e=>{
  e.preventDefault();$("v7LoginSubmit").disabled=true;$("v7LoginError").textContent="लॉगिन हो रहा है…";
@@ -1012,7 +652,6 @@ $("v7LoginForm").addEventListener("submit",async e=>{
  catch(err){$("v7LoginError").textContent=err.message;}
  finally{$("v7LoginSubmit").disabled=false;}
 });
-restoreChatListUpdatedAt();
 if(authToken){hideLogin();loadServerHistory();loadServerSessions();}else{showLogin();}
 </script>
 </body>
