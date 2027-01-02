@@ -62,8 +62,6 @@ body{background:#f5f7fc;background-image:radial-gradient(ellipse at 75% 5%,#dce6
 .composer-wrap{padding:14px 22px 25px;background:linear-gradient(transparent,#f5f7fc 26%)}
 .composer{max-width:860px;padding:12px 13px 11px;border:1px solid #dce3f0;border-radius:25px;background:#fff;box-shadow:0 14px 42px #172a570f,0 2px 8px #172a5708;transition:border .2s,box-shadow .2s}
 .composer:focus-within{border-color:#aebff0;box-shadow:0 14px 44px #526fc51b,0 0 0 4px #8ba4ef16}
-.answer-action{display:inline-flex;align-items:center;gap:5px;margin:7px 0 0 6px;padding:6px 10px;border:1px solid #dfe5f0;border-radius:9px;background:#fff;color:#52617f;font-size:12px;cursor:pointer}.answer-action:hover{background:#edf1ff}
-.voice-read{display:inline-flex;align-items:center;gap:5px;margin:7px 0 0 42px;padding:6px 10px;border:1px solid #dfe5f0;border-radius:9px;background:#fff;color:#52617f;font-size:12px;cursor:pointer}.voice-read:focus-visible{outline:2px solid #6687e8;outline-offset:2px}
 .attach-row{gap:8px;padding:0 3px 9px}
 .mini{background:#f3f5fb;border:1px solid #e9edf6;color:#586582;border-radius:11px;padding:8px 11px;font-weight:600;transition:.18s}
 .mini:hover{background:#e9efff;border-color:#d7e0fb;color:#344c99}
@@ -92,29 +90,6 @@ body{background:#f5f7fc;background-image:radial-gradient(ellipse at 75% 5%,#dce6
  .bubble{padding:12px 14px}
 }
 
-
-body.balveer-dark{background:#0b1226!important;color:#e8edff!important;background-image:radial-gradient(ellipse at 75% 5%,#1b2c58 0,transparent 34%),radial-gradient(ellipse at 15% 90%,#261c39 0,transparent 30%)!important}
-body.balveer-dark .main{background:linear-gradient(180deg,#111a33e8,#0d152bf2)!important}
-body.balveer-dark .topbar{background:#101a33d9!important;border-color:#273456!important}
-body.balveer-dark .top-left{color:#e7edff!important}
-body.balveer-dark .iconbtn,body.balveer-dark .composer{background:#172341!important;border-color:#304064!important;color:#e7edff!important}
-body.balveer-dark .composer{box-shadow:0 14px 42px #0004!important}
-body.balveer-dark .entry textarea{color:#f2f5ff!important}
-body.balveer-dark .entry textarea::placeholder{color:#9aa8c9!important}
-body.balveer-dark .mini{background:#202e50!important;border-color:#344568!important;color:#dce5ff!important}
-body.balveer-dark .bubble{background:#182442!important;border-color:#2d3b5c!important;color:#edf2ff!important}
-body.balveer-dark .message.user .bubble{background:#29213a!important;border-color:#4a3655!important}
-body.balveer-dark .welcome h1{background:linear-gradient(100deg,#e5eaff,#a9bbff 60%,#e2b8dc);-webkit-background-clip:text;background-clip:text;color:transparent}
-body.balveer-dark .welcome p,body.balveer-dark .hint{color:#9eaccb!important}
-body.balveer-dark #settingsPanel section,body.balveer-dark #memoryPanel section{background:#141f3a!important;border-color:#344568!important;color:#e9efff!important}
-body.balveer-dark #settingsPanel section div,body.balveer-dark #memoryPanel section div{color:inherit}
-body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{background:#1c2b4b!important;border-color:#3a4d73!important;color:#eef3ff!important}
-
-
-.source-links{margin-top:12px;padding-top:10px;border-top:1px solid var(--border,#e5e9f2);display:flex;gap:6px;flex-wrap:wrap}
-.source-links-title{flex-basis:100%;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--muted,#7b86a3);margin-bottom:2px}
-.source-links a{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid var(--border,#e5e9f2);border-radius:9px;color:var(--accent,#536dfe);font-size:12px;text-decoration:none;overflow-wrap:anywhere}
-.source-links a:hover{text-decoration:underline;filter:brightness(.96)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" defer></script>
@@ -125,11 +100,9 @@ body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{b
   <div class="brand"><div class="logo">B</div>BALVEER AI</div>
   <button class="sidebtn primary" id="newChat">＋　New Chat</button>
   <button class="sidebtn" id="searchHistory">⌕　Search chats</button>
-  <button class="sidebtn" id="memoryBtn">✦　Smart Memory</button>
-  <button class="sidebtn" id="exportBtn">⇩　Chat Export & Backup</button>
   <div class="side-label">Recent chats</div>
   <div class="history" id="history"></div>
-  <button class="profile" id="profileBtn" type="button" style="width:100%;text-align:left;background:transparent;border-left:0;border-right:0;border-bottom:0;cursor:pointer">●　<span id="profileNameLabel">BALVEER AI Assistant</span><br><small>Profile & Settings　⚙</small></button>
+  <div class="profile">●　BALVEER AI Assistant<br><small>Personal AI workspace</small></div>
  </aside>
  <div class="overlay" id="overlay"></div>
  <main class="main">
@@ -138,14 +111,12 @@ body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{b
    <div class="top-actions"><button class="iconbtn" id="clearBtn" title="New chat">＋</button><button class="iconbtn" id="v7Logout" title="Logout">↪</button></div>
   </header>
   <section class="chat" id="chat">
-   <div class="welcome" id="welcome"><div class="welcome-mark">B</div><h1>नमस्ते, मैं BALVEER AI हूँ</h1><p>आज मैं आपकी किस काम में मदद करूँ?</p><small style="display:block;margin-top:10px;color:#7b86a3">🌐 News Research से ताज़ा समाचार खोजने का अनुरोध लिख सकते हैं।</small></div>
+   <div class="welcome" id="welcome"><div class="welcome-mark">B</div><h1>नमस्ते, मैं BALVEER AI हूँ</h1><p>आज मैं आपकी किस काम में मदद करूँ?</p></div>
    <div class="messages" id="messages"></div>
   </section>
   <div class="composer-wrap">
    <div class="composer">
     <div class="attach-row">
-     <button class="mini" id="newsResearchBtn" title="ताज़ा समाचार खोजने के लिए">🌐 News Research</button>
- <button class="mini" id="generalWebSearchBtn" title="वेबसाइट और सामान्य जानकारी खोजने के लिए">🔎 Web Search</button>
      <button class="mini" id="cameraBtn">📷 Camera</button>
      <button class="mini" id="photoBtn">▧ Photos</button>
      <button class="mini" id="filesBtn">📎 Files</button>
@@ -159,85 +130,11 @@ body.balveer-dark #settingsPanel input,body.balveer-dark #settingsPanel select{b
      <button class="round send" id="sendBtn" title="Send">➤</button>
     </div>
    </div>
-   <div class="hint">BALVEER AI जवाबों में गलती हो सकती है — ज़रूरी जानकारी जाँच लें। News Research ताज़ा समाचार headlines के लिए है। Web Search सामान्य वेबसाइटों की खोज के लिए है। तारीख तभी दिखाई जाएगी जब Search Provider metadata दे; लिंक अपने-आप verified नहीं माने जाएँगे।</div>
+   <div class="hint">BALVEER AI जवाबों में गलती हो सकती है — ज़रूरी जानकारी जाँच लें।</div>
   </div>
  </main>
 </div>
 
-<div id="settingsPanel" style="display:none;position:fixed;inset:0;z-index:19;background:#08122b88;backdrop-filter:blur(5px);padding:18px;align-items:center;justify-content:center">
- <section style="width:min(100%,540px);max-height:85vh;overflow:auto;background:#fff;border:1px solid #e4e9f4;border-radius:24px;padding:22px;box-shadow:0 28px 90px #050b1f55">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-   <div><div style="font-size:20px;font-weight:800;color:#14234d">Profile & Settings</div><div style="font-size:13px;color:#7d89a5;margin-top:4px">अपनी BALVEER AI स्क्रीन सेट करें</div></div>
-   <button class="iconbtn" id="settingsClose" type="button" aria-label="Close">✕</button>
-  </div>
-  <div style="display:grid;gap:14px;margin-top:20px">
-   <label style="display:grid;gap:7px;font-size:13px;color:#53617e;font-weight:650">Profile नाम
-    <input id="profileNameInput" maxlength="40" placeholder="BALVEER AI Assistant" style="width:100%;padding:12px 13px;border:1px solid #dfe5f0;border-radius:12px;font:inherit;color:#18213c">
-   </label>
-   <label style="display:grid;gap:7px;font-size:13px;color:#53617e;font-weight:650">भाषा
-    <select id="languageSetting" style="width:100%;padding:12px 13px;border:1px solid #dfe5f0;border-radius:12px;background:#fff;font:inherit;color:#18213c">
-     <option value="hi">हिंदी</option><option value="en">English</option>
-    </select>
-   </label>
-   <label style="display:grid;gap:7px;font-size:13px;color:#53617e;font-weight:650">Appearance
-    <select id="themeSetting" style="width:100%;padding:12px 13px;border:1px solid #dfe5f0;border-radius:12px;background:#fff;font:inherit;color:#18213c">
-     <option value="light">Light</option><option value="dark">Dark</option>
-    </select>
-   </label>
-   <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
-    <button class="mini" id="settingsCancel" type="button">Cancel</button>
-    <button class="mini" id="settingsSave" type="button" style="background:#243f8c;color:white;padding:9px 16px">Save Settings</button>
-   </div>
-   <div id="settingsStatus" role="status" style="font-size:12px;color:#71809d"></div>
-  </div>
- </section>
-</div>
-
-<div id="memoryPanel" style="display:none;position:fixed;inset:0;z-index:18;background:#08122b88;backdrop-filter:blur(5px);padding:18px;align-items:center;justify-content:center">
- <section style="width:min(100%,620px);max-height:min(82vh,760px);overflow:auto;background:#fff;border:1px solid #e4e9f4;border-radius:24px;padding:22px;box-shadow:0 28px 90px #050b1f55">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-   <div><div style="font-size:20px;font-weight:800;color:#14234d">✦ Smart Memory</div><div style="font-size:13px;color:#7d89a5;margin-top:4px">BALVEER AI की सेव की गई सामान्य प्राथमिकताएँ</div></div>
-   <button class="iconbtn" id="memoryClose" type="button" aria-label="Close">✕</button>
-  </div>
-  <div id="memoryStatus" style="font-size:13px;color:#71809d;padding:16px 2px">Memories लोड हो रही हैं…</div>
-  <div id="memoryList" style="display:grid;gap:10px"></div>
-  <div style="font-size:11px;color:#9aa4b8;margin-top:16px">पासवर्ड, API Key, Token या अन्य संवेदनशील जानकारी Memory में सेव न करें।</div>
- </section>
-</div>
-
-<div id="exportPanel" style="display:none;position:fixed;inset:0;z-index:20;background:#08122b88;backdrop-filter:blur(5px);padding:18px;align-items:center;justify-content:center">
- <section style="width:min(520px,100%);max-height:88vh;overflow:auto;background:#fff;border:1px solid #e4e8f2;border-radius:20px;padding:22px;box-shadow:0 24px 70px #0003;color:#17213c">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-   <div style="font-size:20px;font-weight:800">Chat Export & Backup</div>
-   <button id="exportClose" class="iconbtn" type="button" aria-label="Close">✕</button>
-  </div>
-  <p style="font-size:13px;color:#77819a;line-height:1.6;margin:8px 0 16px">अपनी बातचीत की कॉपी अपने डिवाइस में सेव करें। ये डाउनलोड आपके ब्राउज़र से बनेंगे।</p>
-  <div style="border:1px solid #e4e8f2;border-radius:14px;padding:15px;margin-bottom:12px">
-   <b>मौजूदा चैट</b>
-   <p style="font-size:13px;color:#77819a;margin:6px 0 12px">इस चैट को टेक्स्ट या JSON फाइल में सेव करें।</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <button id="exportCurrentTxt" type="button" style="padding:10px 13px;border:0;border-radius:10px;background:#17264d;color:white;cursor:pointer">TXT डाउनलोड</button>
-    <button id="exportCurrentJson" type="button" style="padding:10px 13px;border:1px solid #dce2ee;border-radius:10px;background:#f7f8fc;color:#17213c;cursor:pointer">JSON डाउनलोड</button>
-   </div>
-  </div>
-  <div style="border:1px solid #e4e8f2;border-radius:14px;padding:15px;margin-bottom:12px">
-   <b>ब्राउज़र में सेव सभी चैट</b>
-   <p style="font-size:13px;color:#77819a;margin:6px 0 12px">इस डिवाइस के BALVEER AI localStorage में मौजूद चैट का JSON बैकअप।</p>
-   <button id="exportAllJson" type="button" style="padding:10px 13px;border:0;border-radius:10px;background:#17264d;color:white;cursor:pointer">सभी लोकल चैट का बैकअप डाउनलोड</button>
-  </div>
-  <div style="background:#fff8e8;border:1px solid #f1dfb4;border-radius:12px;padding:12px;font-size:12px;color:#72551b;line-height:1.55">
-   <b>ज़रूरी बात:</b> यह सुविधा Cloudflare D1 का पूरा बैकअप नहीं बनाती। यह मौजूदा चैट और इस ब्राउज़र में सेव चैट export करती है। D1 की पूरी database backup अलग से Cloudflare से लें।
-  </div>
-  <div id="exportStatus" role="status" style="font-size:12px;color:#65708a;margin-top:12px"></div>
- </section>
-</div>
-<div id="searchPanel" style="display:none;position:fixed;inset:0;z-index:21;background:#08122b88;backdrop-filter:blur(5px);padding:18px;align-items:flex-start;justify-content:center;overflow:auto">
-<section style="width:min(620px,100%);margin:7vh auto 20px;max-height:82vh;overflow:auto;background:#fff;border:1px solid #e4e8f2;border-radius:20px;padding:20px;box-shadow:0 24px 70px #0003;color:#17213c">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><b style="font-size:20px">⌕ Chat Search</b><button id="searchClose" class="iconbtn" type="button">✕</button></div>
-<p style="font-size:13px;color:#77819a">अपनी पुरानी बातचीत में शब्द या विषय खोजें।</p>
-<form id="chatSearchForm" style="display:flex;gap:8px"><input id="chatSearchInput" minlength="2" placeholder="जैसे: BALVEER AI, Facebook, नौकरी…" style="flex:1;min-width:0;padding:12px;border:1px solid #dfe5f0;border-radius:12px;font:inherit"><button id="chatSearchSubmit" type="submit" style="padding:0 16px;border:0;border-radius:12px;background:#17264d;color:white;font-weight:700">खोजें</button></form>
-<div id="chatSearchStatus" role="status" style="font-size:12px;color:#77819a;margin:12px 2px"></div><div id="chatSearchResults" style="display:grid;gap:8px"></div>
-</section></div>
 <div id="loginGate" style="position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:linear-gradient(145deg,#101a3a,#1b2b59)">
  <form id="v7LoginForm" style="width:min(100%,390px);background:#fff;border-radius:22px;padding:28px;box-shadow:0 24px 70px #0004">
   <div style="font-size:22px;font-weight:850;color:#101a3a;margin-bottom:8px">BALVEER AI</div>
@@ -361,31 +258,7 @@ function addMessage(role,text,saveIt=true){
  const row=document.createElement("div");row.className="message "+(role==="user"?"user":"ai");
  const av=document.createElement("div");av.className="avatar";av.textContent=role==="user"?"BS":"B";
  const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;
- if(role!=="user"){
-  const found=[...String(text||"").matchAll(/https?:\/\/[^\s<>"')\]]+/g)]
-    .map(m=>m[0].replace(/[.,;]+$/,""));
-  const unique=[...new Set(found)].slice(0,12);
-  if(unique.length){
-   const sourceBox=document.createElement("div");sourceBox.className="source-links";
-   const heading=document.createElement("div");heading.className="source-links-title";heading.textContent="SOURCES / LINKS";
-   sourceBox.appendChild(heading);
-   unique.forEach(url=>{
-    let host=url;try{host=new URL(url).hostname.replace(/^www\./,"")}catch{}
-    const link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";
-    link.textContent="↗ "+host;link.title=url;sourceBox.appendChild(link);
-   });
-   bubble.appendChild(sourceBox);
-  }
- }
- row.append(av,bubble);
- if(role!=="user"&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window){
-  const readBtn=document.createElement("button");readBtn.type="button";readBtn.className="voice-read";readBtn.textContent="🔊 जवाब सुनें";
-  readBtn.onclick=()=>speakAnswer(String(text),readBtn);row.appendChild(readBtn);
-  const copyBtn=document.createElement("button");copyBtn.type="button";copyBtn.className="answer-action";copyBtn.textContent="⧉ जवाब कॉपी करें";
-  copyBtn.onclick=async()=>{try{await navigator.clipboard.writeText(String(text));copyBtn.textContent="✓ कॉपी हो गया";}catch(err){copyBtn.textContent="कॉपी उपलब्ध नहीं";}setTimeout(()=>copyBtn.textContent="⧉ जवाब कॉपी करें",1800);};
-  row.appendChild(copyBtn);
- }
- $("messages").appendChild(row);$("chat").scrollTop=$("chat").scrollHeight;
+ row.append(av,bubble);$("messages").appendChild(row);$("chat").scrollTop=$("chat").scrollHeight;
  if(saveIt){const c=currentChat();c.messages.push({role,text});if(c.title==="New chat"&&role==="user")c.title=text.slice(0,34);save()}
 }
 async function extractDocumentText(file){
@@ -454,20 +327,6 @@ async function send(){
  finally{$("sendBtn").disabled=false;$("prompt").focus();}
 }
 function closeMenu(){$("sidebar").classList.remove("open");$("overlay").classList.remove("show")}
-$("newsResearchBtn").onclick=()=>{
- const box=$("prompt");
- const prefix="ताज़ा समाचार खोजकर, उपलब्ध स्रोतों के नाम और लिंक सहित बताओ: ";
- if(!box.value.trim()) box.value=prefix;
- else if(!box.value.includes(prefix)) box.value=prefix+box.value.trim();
- box.focus();box.style.height="auto";box.style.height=Math.min(box.scrollHeight,130)+"px";
-};
-$("generalWebSearchBtn").onclick=()=>{
- const box=$("prompt");
- const prefix="वेब पर सामान्य जानकारी खोजो (केवल समाचार नहीं), भरोसेमंद वेबसाइटों के स्रोत और सीधे लिंक दो, तारीखें बताओ और स्रोतों में अंतर हो तो स्पष्ट करो: ";
- if(!box.value.trim()) box.value=prefix;
- else if(!box.value.includes(prefix)) box.value=prefix+box.value.trim();
- box.focus();box.style.height="auto";box.style.height=Math.min(box.scrollHeight,130)+"px";
-};
 $("sendBtn").onclick=send;$("newChat").onclick=newChat;$("clearBtn").onclick=newChat;
 $("v7Logout").onclick=()=>{authToken="";localStorage.removeItem("balveer_v7_token");showLogin();};
 $("menuBtn").onclick=()=>{$("sidebar").classList.add("open");$("overlay").classList.add("show")};$("overlay").onclick=closeMenu;
@@ -476,175 +335,39 @@ $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.pr
 $("cameraBtn").onclick=()=>$("cameraInput").click();$("photoBtn").onclick=()=>$("fileInput").click();$("filesBtn").onclick=()=>$("fileInput").click();
 function pickFiles(files){selectedFiles=[...selectedFiles,...Array.from(files)];showFiles()}
 $("fileInput").onchange=e=>pickFiles(e.target.files);$("cameraInput").onchange=e=>pickFiles(e.target.files);
-const profileDefaults={name:"BALVEER AI Assistant",language:"hi",theme:"light"};
-function readProfileSettings(){
- try{return {...profileDefaults,...JSON.parse(localStorage.getItem("balveer_profile_settings_v1")||"{}")};}
- catch(e){return {...profileDefaults};}
-}
-function applyProfileSettings(settings){
- const name=String(settings.name||profileDefaults.name).trim().slice(0,40)||profileDefaults.name;
- $("profileNameLabel").textContent=name;
- document.body.classList.toggle("balveer-dark",settings.theme==="dark");
- document.documentElement.lang=settings.language==="en"?"en":"hi";
-}
-function openSettings(){
- const settings=readProfileSettings();
- $("profileNameInput").value=settings.name;
- $("languageSetting").value=settings.language;
- $("themeSetting").value=settings.theme;
- $("settingsStatus").textContent="";
- $("settingsPanel").style.display="flex";
- closeMenu();
-}
-function closeSettings(){$("settingsPanel").style.display="none";}
-$("profileBtn").onclick=openSettings;
-$("settingsClose").onclick=closeSettings;
-$("settingsCancel").onclick=closeSettings;
-$("settingsPanel").onclick=e=>{if(e.target===$("settingsPanel"))closeSettings();};
-$("settingsSave").onclick=()=>{
- const settings={
-  name:$("profileNameInput").value.trim().slice(0,40)||profileDefaults.name,
-  language:$("languageSetting").value==="en"?"en":"hi",
-  theme:$("themeSetting").value==="dark"?"dark":"light"
- };
- localStorage.setItem("balveer_profile_settings_v1",JSON.stringify(settings));
- applyProfileSettings(settings);
- $("settingsStatus").textContent="Settings सेव हो गई हैं।";
-};
-applyProfileSettings(readProfileSettings());
-
-function closeMemory(){ $("memoryPanel").style.display="none"; }
-function renderMemories(items){
- const list=$("memoryList");list.innerHTML="";
- $("memoryStatus").textContent=items.length?items.length+" Memories सेव हैं।":"अभी कोई Memory सेव नहीं है।";
- items.forEach(item=>{
-  const card=document.createElement("div");
-  card.style.cssText="border:1px solid #e6eaf3;border-radius:15px;padding:13px 14px;background:#fafbff";
-  const key=document.createElement("div");key.textContent=String(item.memory_key||"Memory");key.style.cssText="font-size:12px;color:#7b86a0;font-weight:700;margin-bottom:5px";
-  const value=document.createElement("div");value.textContent=String(item.memory_value||"");value.style.cssText="font-size:14px;color:#1a2748;line-height:1.5;overflow-wrap:anywhere";
-  const meta=document.createElement("div");meta.textContent=String(item.category||"general")+" · "+String(item.updated_at||"");meta.style.cssText="font-size:11px;color:#98a1b4;margin-top:7px";
-  const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;margin-top:11px";
-  const edit=document.createElement("button");edit.className="mini";edit.textContent="Edit";
-  edit.onclick=async()=>{
-   const next=prompt("Memory को अपडेट करें (अधिकतम 300 अक्षर):",String(item.memory_value||""));
-   if(next===null)return;
-   const value=next.trim();if(!value){alert("Memory खाली नहीं हो सकती।");return;}
-   try{
-    await api("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"memory_update",id:Number(item.id),value,category:String(item.category||"general")})});
-    await loadMemories();
-   }catch(err){alert("Memory अपडेट नहीं हुई: "+err.message);}
-  };
-  const del=document.createElement("button");del.className="mini";del.textContent="Delete";
-  del.onclick=async()=>{
-   if(!confirm("क्या यह Memory हटानी है?"))return;
-   try{
-    await api("",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"memory_delete",id:Number(item.id)})});
-    await loadMemories();
-   }catch(err){alert("Memory हटाई नहीं गई: "+err.message);}
-  };
-  actions.append(edit,del);card.append(key,value,meta,actions);list.appendChild(card);
- });
-}
-async function loadMemories(){
- $("memoryStatus").textContent="Memories लोड हो रही हैं…";
- $("memoryList").innerHTML="";
+$("searchHistory").onclick=async()=>{
+ const q=prompt("अपनी पुरानी बातचीत में खोजें:");
+ if(!q||q.trim().length<2)return;
+ const btn=$("searchHistory");btn.disabled=true;btn.textContent="⌕　Searching…";
  try{
-  const data=await api("?action=memory");
-  renderMemories(data.memories||[]);
- }catch(err){$("memoryStatus").textContent="Memory लोड नहीं हुई: "+err.message;}
-}
-$("memoryBtn").onclick=()=>{$("memoryPanel").style.display="flex";closeMenu();loadMemories();};
-$("memoryClose").onclick=closeMemory;
-$("memoryPanel").onclick=e=>{if(e.target===$("memoryPanel"))closeMemory();};
-
-function closeSearch(){$("searchPanel").style.display="none";}
-$("searchHistory").onclick=()=>{$("searchPanel").style.display="flex";$ ("chatSearchInput").focus();closeMenu();};
-$("searchClose").onclick=closeSearch;
-$("searchPanel").onclick=e=>{if(e.target===$("searchPanel"))closeSearch();};
-$("chatSearchForm").onsubmit=async e=>{
- e.preventDefault();const q=$("chatSearchInput").value.trim();if(q.length<2){$("chatSearchStatus").textContent="कम से कम 2 अक्षर लिखें।";return;}
- const submit=$("chatSearchSubmit");submit.disabled=true;submit.textContent="खोज रहे हैं…";$("chatSearchStatus").textContent="D1 में खोज जारी है…";$("chatSearchResults").innerHTML="";
- try{const result=await api("?action=chat_search&q="+encodeURIComponent(q));const matches=result.matches||[];const seen=new Set();
-  matches.forEach(row=>{if(seen.has(row.session_id))return;seen.add(row.session_id);const card=document.createElement("div");card.style.cssText="border:1px solid #e5e9f2;border-radius:12px;padding:11px 12px;background:#fafbff";
-   const snippet=document.createElement("div");snippet.style.cssText="font-size:13px;color:#263451;line-height:1.5;overflow-wrap:anywhere";snippet.textContent=String(row.user_message||row.ai_reply||"पुरानी बातचीत").replace(/\s+/g," ").slice(0,180);
-   const open=document.createElement("button");open.type="button";open.className="answer-action";open.textContent="यह चैट खोलें";open.onclick=()=>{loadChat(row.session_id);closeSearch();};card.append(snippet,open);$("chatSearchResults").appendChild(card);
-  });
-  $("chatSearchStatus").textContent=matches.length?matches.length+" matching records मिले।":"कोई चैट नहीं मिली।";
- }catch(err){$("chatSearchStatus").textContent="खोज नहीं हो पाई: "+err.message;}
- finally{submit.disabled=false;submit.textContent="खोजें";}
+  const result=await api("?action=chat_search&q="+encodeURIComponent(q.trim()));
+  const matches=result.matches||[];
+  $("history").innerHTML="";
+  if(!matches.length){
+   const empty=document.createElement("div");empty.className="history-item";empty.textContent="कोई चैट नहीं मिली";$("history").appendChild(empty);
+  }else{
+   const seen=new Set();
+   matches.forEach(row=>{
+    if(seen.has(row.session_id))return;seen.add(row.session_id);
+    const b=document.createElement("button");b.className="history-item";
+    const snippet=String(row.user_message||row.ai_reply||"पुरानी बातचीत").replace(/\\s+/g," ").slice(0,38);
+    b.textContent="⌕　"+snippet;
+    b.title="पुरानी बातचीत खोलें";
+    b.onclick=()=>loadChat(row.session_id);
+    $("history").appendChild(b);
+   });
+  }
+  closeMenu();
+ }catch(err){alert("Chat search नहीं हो पाई: "+err.message);}
+ finally{btn.disabled=false;btn.textContent="⌕　Search chats";}
 };
-
-let activeUtterance=null;
-function stopSpeaking(){
- if("speechSynthesis" in window)window.speechSynthesis.cancel();
- activeUtterance=null;
- document.querySelectorAll(".voice-read").forEach(b=>{b.textContent="🔊 जवाब सुनें";});
-}
-function speakAnswer(text,button){
- if(!("speechSynthesis" in window)){alert("इस ब्राउज़र में Text-to-Speech उपलब्ध नहीं है।");return;}
- if(window.speechSynthesis.speaking){stopSpeaking();return;}
- const settings=readProfileSettings();
- const utterance=new SpeechSynthesisUtterance(text);
- utterance.lang=settings.language==="en"?"en-IN":"hi-IN";
- utterance.rate=1;utterance.pitch=1;
- const voices=window.speechSynthesis.getVoices();
- const preferred=voices.find(v=>v.lang.toLowerCase()===utterance.lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(settings.language==="en"?"en":"hi"));
- if(preferred)utterance.voice=preferred;
- activeUtterance=utterance;button.textContent="■ सुनना बंद करें";
- utterance.onend=()=>{button.textContent="🔊 जवाब सुनें";activeUtterance=null;};
- utterance.onerror=()=>{button.textContent="🔊 जवाब सुनें";activeUtterance=null;};
- window.speechSynthesis.cancel();window.speechSynthesis.speak(utterance);
-}
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SpeechRecognition){
- const recognition=new SpeechRecognition();recognition.interimResults=false;recognition.continuous=false;
- $("micBtn").onclick=()=>{try{recognition.lang=readProfileSettings().language==="en"?"en-IN":"hi-IN";recognition.start();$("micBtn").textContent="●"}catch(e){$("micBtn").title="माइक्रोफोन पहले से चालू है या अनुमति उपलब्ध नहीं है।"}};
- recognition.onresult=e=>{$("prompt").value+=($("prompt").value?" ":"")+e.results[0][0].transcript;$("prompt").dispatchEvent(new Event("input"));$("micBtn").textContent="🎙"};
- recognition.onerror=e=>{$("micBtn").textContent="🎙";if(e.error==="not-allowed")alert("Voice typing के लिए browser microphone permission दें।");};
+ const recognition=new SpeechRecognition();recognition.lang="hi-IN";recognition.interimResults=false;
+ $("micBtn").onclick=()=>{try{recognition.start();$("micBtn").textContent="●"}catch(e){}};
+ recognition.onresult=e=>{$("prompt").value+=($("prompt").value?" ":"")+e.results[0][0].transcript;$("micBtn").textContent="🎙"};
  recognition.onend=()=>$("micBtn").textContent="🎙";
 }else{$("micBtn").title="इस ब्राउज़र में voice typing उपलब्ध नहीं है";$("micBtn").onclick=()=>alert("इस ब्राउज़र में Voice Input सपोर्ट नहीं है। iPhone पर keyboard का microphone इस्तेमाल करें।")}
-
-function downloadBlob(filename, content, mime){
- const blob=new Blob([content],{type:mime});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");a.href=url;a.download=filename;
- document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-function safeFilePart(value){
- return String(value||"chat").toLowerCase().replace(/[^a-z0-9-_]+/g,"-").replace(/^-+|-+$/g,"").slice(0,36)||"chat";
-}
-function currentExportRecord(){
- const id=currentId;
- const local=chats.find(x=>x.id===id);
- const messages=local&&Array.isArray(local.messages)?local.messages:[];
- return {id,title:local?.title||"Current chat",messages,exported_at:new Date().toISOString(),source:"browser-local-cache"};
-}
-function exportCurrent(format){
- const record=currentExportRecord();
- const base="balveer-ai-"+safeFilePart(record.title);
- if(format==="json"){
-  downloadBlob(base+".json",JSON.stringify(record,null,2),"application/json;charset=utf-8");
- }else{
-  const lines=[record.title,"Session: "+record.id,"Exported: "+record.exported_at,""];
-  record.messages.forEach(m=>lines.push((m.role==="user"?"आप":"BALVEER AI")+":\n"+String(m.text||""), ""));
-  downloadBlob(base+".txt",lines.join("\n"),"text/plain;charset=utf-8");
- }
- $("exportStatus").textContent="फाइल डाउनलोड शुरू हो गई।";
-}
-function exportAllLocal(){
- const payload={app:"BALVEER AI",format_version:1,exported_at:new Date().toISOString(),scope:"browser-local-chats-only",chats};
- downloadBlob("balveer-ai-local-chat-backup-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(payload,null,2),"application/json;charset=utf-8");
- $("exportStatus").textContent="लोकल चैट बैकअप डाउनलोड शुरू हो गया।";
-}
-function closeExport(){$("exportPanel").style.display="none";}
-$("exportBtn").onclick=()=>{$("exportPanel").style.display="flex";$("exportStatus").textContent="";closeMenu();};
-$("exportClose").onclick=closeExport;
-$("exportPanel").onclick=e=>{if(e.target===$("exportPanel"))closeExport();};
-$("exportCurrentTxt").onclick=()=>exportCurrent("txt");
-$("exportCurrentJson").onclick=()=>exportCurrent("json");
-$("exportAllJson").onclick=exportAllLocal;
-
 renderHistory();
 $("v7LoginForm").addEventListener("submit",async e=>{
  e.preventDefault();$("v7LoginSubmit").disabled=true;$("v7LoginError").textContent="लॉगिन हो रहा है…";
